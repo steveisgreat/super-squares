@@ -4,7 +4,7 @@
 
   const SBS = window.SBS = window.SBS || {};
   const { el, textEl, escapeHtml, money, topbar, showConfirm, showAlert, applyTeamColors, teamBadge, fitTeamBadges, isPhone, overlayEl } = SBS.ui;
-  const { resolveNameForPick, ensurePlayerColor, addSquares, replaceGame, formatAt, ensurePlayers, renameSquares, collectNameGroups } = SBS.players;
+  const { resolveNameForPick, ensurePlayerColor, addSquares, replaceGame, formatAt, ensurePlayers, renameSquares, collectNameGroups, unpaidTotal } = SBS.players;
   const { shuffle, isPlayerName, unpaidGuestPicks, pruneEmptyPlayers, parsePlayerList } = window.GameLogic;
 
   // Guards the one irreversible action in the app (drawing the axis numbers).
@@ -307,7 +307,9 @@
       const n = Number(countInput.value);
       const price = parseFloat(game.squarePrice) || 0;
       const show = Number.isInteger(n) && n > 0 && price > 0;
-      totalRow.innerHTML = show ? `<span>${paidInput.checked ? 'Total paid' : 'Total owed'}</span><strong>${money(n * price)}</strong>` : '';
+      // The math under the words, so the host can check it: "5 squares × $10".
+      const math = `${n} square${n === 1 ? '' : 's'} &times; ${escapeHtml(money(price))}`;
+      totalRow.innerHTML = show ? `<span>${paidInput.checked ? 'Total paid' : 'Total owed'}<span class="pick-math">${math}</span></span><strong>${money(n * price)}</strong>` : '';
     }
     countInput.addEventListener('input', () => { drawTotal(); clearErr(); });
     nameInput.addEventListener('input', () => { clearErr(); addedNote.textContent = ''; });
@@ -659,7 +661,7 @@
 
     // ---- The board: the stat panels above it, how to use it below ----
     const boardHead = el('div', 'board-head');
-    boardHead.innerHTML = [['sold', 'Sold'], ['open', 'Open'], ['pot', 'Pot'], ['price', 'Per square']]
+    boardHead.innerHTML = [['sold', 'Sold'], ['open', 'Open'], ['pot', 'Pot'], ['unpaid', 'Unpaid']]
       .map(([k, label]) => `<div class="board-stat is-${k}"><span class="val" data-v="${k}"></span><span class="lbl">${label}</span></div>`).join('');
     boardCard.append(boardHead, claimSlot);
     const boardHolder = el('div');
@@ -677,7 +679,7 @@
       put('sold', String(filled));
       put('open', String(open));
       put('pot', money(filled * game.squarePrice));
-      put('price', money(game.squarePrice));
+      put('unpaid', money(unpaidTotal(game))); // plain text color on purpose: not a warning before lock
       boardFoot.querySelector('.board-hint').textContent = manualSelecting ? 'Tap more squares, or tap a picked one to undo.'
         : tapToClaim && !full ? 'Tap an open square to claim it, or a name to see who has it.' : 'Tap a name to see who has it.';
       addSec.classList.toggle('is-full', full && !manualSelecting);
