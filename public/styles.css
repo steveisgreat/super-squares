@@ -2852,10 +2852,15 @@ button.add-btn, button.lock-btn { min-height: 48px; padding-left: 6px; padding-r
 .picks-info p { margin: 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
 .picks-row button { min-height: 44px; flex: none; }
 .lock-sec { border-top: 1px solid var(--border); }
-button.lock-btn { background: transparent; color: var(--accent-hi); border-color: var(--border-strong); box-shadow: none; }
-button.lock-btn:hover { background: var(--accent-soft); color: var(--accent-hi); border-color: var(--accent); }
-.lock-sec.is-ready button.lock-btn { background: var(--btn-fill); color: var(--btn-text); border-color: var(--accent); }
-.lock-sec.is-ready button.lock-btn:hover { background: var(--btn-fill-hover); }
+/* Locking is final, so the button is translucent red in every state and at every size
+   (Steve, 2026-11-28). */
+button.lock-btn, .lock-sec.is-ready button.lock-btn {
+  background: color-mix(in srgb, var(--danger) 30%, transparent); color: var(--text-strong);
+  border-color: color-mix(in srgb, var(--danger) 70%, transparent); box-shadow: none;
+}
+button.lock-btn:hover, .lock-sec.is-ready button.lock-btn:hover {
+  background: color-mix(in srgb, var(--danger) 45%, transparent); color: var(--text-strong); border-color: var(--danger);
+}
 
 .board-head { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
 .board-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 6px 4px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--panel); text-align: center; }
