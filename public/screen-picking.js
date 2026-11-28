@@ -661,7 +661,7 @@
 
     // ---- The board: the stat panels above it, how to use it below ----
     const boardHead = el('div', 'board-head');
-    boardHead.innerHTML = [['sold', 'Sold'], ['open', 'Open'], ['pot', 'Pot'], ['unpaid', 'Unpaid']]
+    boardHead.innerHTML = [['sold', 'Sold'], ['open', 'Open'], ['pot', 'Pot'], ['unpaid', 'Still owed']]
       .map(([k, label]) => `<div class="board-stat is-${k}"><span class="val" data-v="${k}"></span><span class="lbl">${label}</span></div>`).join('');
     boardCard.append(boardHead, claimSlot);
     const boardHolder = el('div');
@@ -679,7 +679,10 @@
       put('sold', String(filled));
       put('open', String(open));
       put('pot', money(filled * game.squarePrice));
-      put('unpaid', money(unpaidTotal(game))); // plain text color on purpose: not a warning before lock
+      // Colored like Still owed on the Players tab: warn while money is owed, plain at $0.
+      const owed = unpaidTotal(game);
+      put('unpaid', money(owed));
+      boardHead.querySelector('[data-v="unpaid"]').classList.toggle('is-owed', owed > 0);
       boardFoot.querySelector('.board-hint').textContent = manualSelecting ? 'Tap more squares, or tap a picked one to undo.'
         : tapToClaim && !full ? 'Tap an open square to claim it, or a name to see who has it.' : 'Tap a name to see who has it.';
       addSec.classList.toggle('is-full', full && !manualSelecting);

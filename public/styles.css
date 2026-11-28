@@ -719,7 +719,7 @@ button.fill-player-info:hover .player-name { color: var(--accent-hi); }
 .money-box .lbl, .board-stat .lbl { font-size: var(--fs-xs); color: var(--muted); }
 .money-box .val, .board-stat .val { font-size: var(--fs-xl); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .money-box .val.is-good { color: var(--good); }
-.money-box .val.is-owed { color: var(--warn); }
+.money-box .val.is-owed, .board-stat .val.is-owed { color: var(--warn); }
 .players-foot { margin-top: 12px; }
 .players-foot button { width: 100%; min-height: 44px; }
 button.paid-pill { min-width: 86px; min-height: 44px; border-radius: var(--r-pill); padding: 6px 8px; font-size: var(--fs-sm); flex-shrink: 0; }
