@@ -212,7 +212,7 @@
       const jobs = { canScore: true, canSquares: false };
       const status = statusLine();
 
-      const people = el('div', 'helpers-people');
+      const people = el('div', 'helpers-people choice-strip');
       people.setAttribute('role', 'group');
       people.setAttribute('aria-label', 'Who is helping?');
       const chips = [...names, ''].map(name => {

@@ -208,7 +208,7 @@
         label.appendChild(input);
         const who = el('p', 'pm-who');
         who.setAttribute('role', 'status');
-        const twins = el('div', 'helpers-people');
+        const twins = el('div', 'helpers-people choice-strip');
 
         // Who the typed name means on the board as it is now: someone there, or someone new.
         let picked = forName || null; // one of several people with much the same name

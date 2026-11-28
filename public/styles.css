@@ -2500,9 +2500,6 @@ button.helpers-switch { flex: none; width: 60px; min-height: 44px; padding: 0; b
 .helpers-switch span::after { content: ''; width: 24px; height: 24px; border-radius: 50%; background: var(--plate); }
 .helpers-switch[aria-checked="true"] span { background: #1f8a4d; justify-content: flex-end; }
 button.helpers-add, button.helpers-text-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; }
-.helpers-people { display: flex; flex-wrap: wrap; gap: 8px; max-height: 40vh; overflow-y: auto; }
-button.helpers-chip { min-height: 44px; padding: 0 16px; border-radius: var(--r-xl); background: transparent; border: 1px solid var(--border); box-shadow: none; color: var(--text); font-weight: 700; }
-button.helpers-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .helpers-other { display: flex; flex-direction: column; gap: 6px; }
 .helpers-other input { min-height: 46px; font-size: var(--fs-md); }
 .helpers-jobs { display: flex; flex-direction: column; gap: 8px; }
@@ -3713,6 +3710,25 @@ button.eg-choice[aria-pressed="true"] { background: var(--accent-soft); border-c
   outline: 2px solid rgba(var(--accent-rgb), 0.7); outline-offset: -2px;
 }
 .choice-strip > .pill.disabled { background: var(--panel2); color: var(--muted); }
+/* A list of names (who is helping; which of two same-named players) is the strip as a two-column
+   grid, every name the same width. The last chip on a row of its own spans both columns, so with
+   an even number of players "Someone else" is a full-width row and with an odd number it sits
+   beside the last name (Steve, 2026-11-28). The list scrolls past 40% of the screen. */
+.helpers-people.choice-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 40vh; overflow-y: auto; }
+.helpers-people.choice-strip > button { min-width: 0; padding: 6px 10px; overflow-wrap: anywhere; }
+.helpers-people.choice-strip > button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Where the list is at least 330px wide (the Game Day side panel on a laptop or PC) it is three
+   columns, about 113px each at 1366, enough for any 10-letter name. The last chip fills what is left
+   of the last row, 2 or 3 cells; with one cell left it takes a full row of its own, since
+   "Someone else" would be squeezed in a single cell (Steve, 2026-11-28). */
+:has(> .helpers-people.choice-strip) { container-type: inline-size; }
+@container (min-width: 330px) {
+  .helpers-people.choice-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .helpers-people.choice-strip > button:last-child:nth-child(3n+1),
+  .helpers-people.choice-strip > button:last-child:nth-child(3n) { grid-column: 1 / -1; }
+  .helpers-people.choice-strip > button:last-child:nth-child(3n+2) { grid-column: span 2; }
+}
+.choice-strip[hidden] { display: none; }
 .eg-summary { display: flex; align-items: center; gap: 12px; }
 .eg-summary > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; overflow-wrap: anywhere; }
 .eg-summary button.eg-pill { flex: none; }
