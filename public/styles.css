@@ -2901,7 +2901,6 @@ label.board-stat { margin: 0; }
 .pick-fill .cell.empty-pick:not(.selected)[role=button]:hover::after { content: "+"; font-size: var(--fs-xl); font-weight: 600; color: var(--pick-color, var(--accent)); }
 .pick-fill .cell.selected, .pick-fill .cell.empty-pick.selected:hover { background: var(--pick-color, var(--accent)); box-shadow: none; }
 .pick-fill .cell.selected::after { content: "\2713"; font-size: var(--fs-lg); font-weight: 800; color: var(--on-accent); }
-.pick-fill .cell.is-unpaid { box-shadow: inset 0 0 0 2px var(--danger); }
 .pick-fill .cell.is-tappable:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 /* The grid look above is the narrow one; from 1024 px (.is-wide) the board wears the Party View grid
    (.glass-board, R35). */
