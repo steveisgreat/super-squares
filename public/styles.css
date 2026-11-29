@@ -4122,7 +4122,7 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
 .gd-big .cell .badge { font-size: 0.5rem; padding: 0 3px; line-height: 1.35; }
 .gd-big .cell.winner .name-txt { padding-top: 0; }
 /* A push: "Q2 PUSH" written in the square, in the theme's accent. */
-.gd-big .cell.pushed { flex-wrap: wrap; align-content: center; gap: 0 3px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.gd-big .cell.pushed { flex-wrap: wrap; align-content: center; gap: 0 3px; background: color-mix(in srgb, var(--accent) 8%, color-mix(in srgb, var(--panel) 55%, #000)); }
 .gd-big .cell.pushed .badges { position: static; order: -1; }
 .gd-big .cell.pushed .badge { background: none; color: var(--accent); padding: 0; font-size: var(--fs-3xs); line-height: 1.05; }
 .gd-big .cell.pushed .name-txt { padding-top: 0; color: var(--accent); font-size: var(--fs-3xs); text-shadow: none; }
