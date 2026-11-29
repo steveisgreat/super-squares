@@ -464,12 +464,12 @@
     // host keeps every score (computeLiveHighlight checks, decision 031).
     const liveOf = () => window.GameLogic.computeLiveHighlight(game);
     function drawBoard(c) {
-      SBS.board.renderFullBoard(boardHolder, game, c, liveOf(), { zoom: true, liveBar: 'live' });
+      SBS.board.renderFullBoard(boardHolder, game, c, liveOf(), { zoom: true, liveBar: tabletUpright ? 'none' : 'live' });
       fitTeamBadges(boardHolder);
       SBS.board.fitNames(boardHolder);
     }
-    SBS.board.renderFullBoard(boardHolder, game, computed, liveOf(), { zoom: true, liveBar: 'live' });
-    boardCard.appendChild(SBS.board.legend({ won: true, corners: true, unpaid: true }));
+    SBS.board.renderFullBoard(boardHolder, game, computed, liveOf(), { zoom: true, liveBar: tabletUpright ? 'none' : 'live' });
+    boardCard.appendChild(SBS.board.legend({ won: true, corners: true, unpaid: true, live: tabletUpright }));
 
     // ---- Results panel ----
     const resultsCard = el('div', 'card gd-results');
@@ -580,13 +580,31 @@
           panels[o].hidden = !on;
         });
         if (focus) tabEls[k].focus();
-        if (k === 'board') fitTeamBadges(boardHolder);
+        if (k === 'board') { fitTeamBadges(boardHolder); fitBoardHeight(); }
         // Helpers asks the server for its list only while its tab is open, and again each time.
         if (helpersTab) { if (k === 'helpers') helpersTab.show(); else helpersTab.stop(); }
       }
       select(tab, false);
       // The Unpaid tile: on an upright iPad, straight to the players who owe.
       showPlayers = () => { if (tabletUpright) players.setFilter('owes'); select('players', true); };
+      // An upright iPad's Board tab: the grid narrows until the whole page fits the screen, so the
+      // board and its key show without scrolling.
+      function fitBoardHeight() {
+        if (!tabletUpright || panels.board.hidden || !boardHolder.isConnected) return;
+        boardHolder.style.maxWidth = '';
+        const over = document.documentElement.scrollHeight - window.innerHeight;
+        if (over <= 0) return;
+        const zoom = parseFloat(getComputedStyle(main).zoom) || 1;
+        const w = boardHolder.getBoundingClientRect().width;
+        boardHolder.style.maxWidth = Math.max(200, Math.floor((w - over - 2) / zoom)) + 'px';
+      }
+      if (tabletUpright) {
+        let fitTimer = null;
+        const fitSoon = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitBoardHeight, 150); };
+        window.addEventListener('resize', fitSoon);
+        SBS.onLeaveScreen(() => window.removeEventListener('resize', fitSoon));
+        fitSoon();
+      }
 
     }
     // A wide screen (R35) keeps its panel in sync from here; set once that panel is built.

@@ -336,7 +336,8 @@
 
     // liveBar 'live': only the feed's LIVE bar (Game Day says Offline above its tabs, and a score
     // the host keeps needs no MANUAL bar there).
-    let liveBar = renderLiveScoreBar(game);
+    // liveBar 'none': no bar (an upright iPad's Game Day has the score in its header).
+    let liveBar = opts && opts.liveBar === 'none' ? null : renderLiveScoreBar(game);
     if (liveBar && opts && opts.liveBar === 'live' && liveBar.matches('.manual, .offline')) liveBar = null;
     if (liveBar) holder.appendChild(liveBar);
 
@@ -557,6 +558,7 @@
   // to MIN_NAME_PX; past that the CSS cuts it with an ellipsis. Widths are read in one pass and
   // sizes written in another, so 100 squares cost one layout.
   const MIN_NAME_PX = 7;
+  const BIG_MIN_NAME_PX = 10;
   // Party View on a phone held sideways is read from across a room: cut a long name rather than go under 11 px.
   const SIDEWAYS_MIN_NAME_PX = 11;
   const sideways = window.matchMedia('(min-width: 480px) and (max-height: 479px)');
@@ -584,7 +586,8 @@
       const h = room && n.offsetHeight > room ? (room - 1) / n.offsetHeight : 1;
       if (!n.clientWidth || (w === 1 && h === 1)) return 0;
       const px = parseFloat(window.getComputedStyle(n).fontSize) * Math.min(w, h);
-      const min = sideways.matches && n.closest('.mirror-screen') ? SIDEWAYS_MIN_NAME_PX : MIN_NAME_PX;
+      // An upright iPad's Game Day keeps names readable: a longer one is cut short (its square's tap names it).
+      const min = sideways.matches && n.closest('.mirror-screen') ? SIDEWAYS_MIN_NAME_PX : n.closest('.gd-big') ? BIG_MIN_NAME_PX : MIN_NAME_PX;
       return Math.max(min, Math.floor(px * 10) / 10);
     });
     names.forEach((n, i) => { if (sizes[i]) n.style.fontSize = sizes[i] + 'px'; });
@@ -618,6 +621,7 @@
       [['1', 'Q1'], ['2', 'Q2'], ['3', 'Q3'], ['4', 'Final']].forEach(([n, words]) => parts.push(item('lg-corner', `is-corner c${n}`, words)));
       parts.push(item('lg-corner', 'is-corner c1 is-push', 'Push'));
     }
+    if (o.live) parts.push(item('lg-live', 'is-live', 'Winning now'));
     if (o.unpaid) parts.push(item('lg-unpaid', '', 'Not paid yet'));
     const box = document.createElement('div');
     box.className = 'board-legend';
