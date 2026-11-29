@@ -495,10 +495,19 @@
       layout.appendChild(playersCard);
 
       const panels = { score: resultsCard, board: boardCard, live: livePane, players: playersCard };
-      const names = { score: 'Score', board: 'Board', live: 'Live', players: 'Players' };
+      const names = { score: 'Score', board: 'Board', live: 'Live', players: 'Players', helpers: 'Helpers' };
       const order = ['score', 'board', 'live', 'players'];
+      // An upright iPad has room for a fifth tab: Helpers, as on the wide panel.
+      let helpersTab = null;
+      if (tabletUpright) {
+        helpersTab = SBS.helpers.tab(game);
+        panels.helpers = el('div', 'card gd-helpers-pane');
+        panels.helpers.appendChild(helpersTab.el);
+        layout.appendChild(panels.helpers);
+        order.push('helpers');
+      }
       const mode = window.GameLogic.scoringMode(game);
-      let tab = SBS.gamedayTab && SBS.gamedayTab.id === game.id
+      let tab = SBS.gamedayTab && SBS.gamedayTab.id === game.id && order.includes(SBS.gamedayTab.tab)
         ? SBS.gamedayTab.tab
         : (mode === 'manual' ? 'score' : 'board');
       const tabEls = {};
@@ -535,6 +544,8 @@
         });
         if (focus) tabEls[k].focus();
         if (k === 'board') fitTeamBadges(boardHolder);
+        // Helpers asks the server for its list only while its tab is open, and again each time.
+        if (helpersTab) { if (k === 'helpers') helpersTab.show(); else helpersTab.stop(); }
       }
       select(tab, false);
       showPlayers = () => select('players', true);
