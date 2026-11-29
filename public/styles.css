@@ -3750,10 +3750,10 @@ button.gd-pay.is-paid { background: var(--good-soft); color: var(--good); border
 .gd-big .cell.live-winner .name-txt { animation: none; font-weight: 800; }
 .board-legend .legend-chip.is-live { border: 2px solid var(--accent); background: transparent; animation: gdi-win-in 1.8s ease-in-out infinite; }
 @keyframes gdi-win-in {
-  0%, 100% { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 3px 2px rgba(var(--accent-rgb), 0.35); }
-  50% { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 10px 5px rgba(var(--accent-rgb), 0.75); }
+  0%, 100% { box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 3px 3px rgba(var(--accent-rgb), 0.35); }
+  50% { box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 10px 6px rgba(var(--accent-rgb), 0.75); }
 }
-@media (prefers-reduced-motion: reduce) { .gd-big .cell.live-winner::after, .board-legend .legend-chip.is-live { animation: none; box-shadow: inset 0 0 0 2px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .gd-big .cell.live-winner::after, .board-legend .legend-chip.is-live { animation: none; box-shadow: inset 0 0 0 3px var(--accent); } }
 .pick-fill.is-tabbed .cell, .pick-fill.is-tabbed .cell.empty-pick[role=button], .gd-phone .cell { background: var(--panel2); border-radius: 0; box-shadow: none; }
 .pick-fill.is-tabbed .cell.head, .gd-phone .cell.head { background: var(--panel3); color: var(--text); text-shadow: none; }
 .pick-fill.is-tabbed .cell.head.corner, .gd-phone .cell.head.corner { background: var(--panel); }
@@ -4126,6 +4126,10 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
 /* The unpaid ring at full strength: thick enough that the iPad's scaling cannot blur it thin. */
 .gd-big { --unpaid: #ff3347; } /* a brighter red than the default, for the ring and its key */
 .gd-big .cell.is-unpaid { outline: 3px dashed var(--unpaid); outline-offset: -3px; }
+/* Same rule for the quarter-win and winning-now frames: 3 px, solid full color. */
+.gd-big .cell.winner, .gd-big .cell.filled.winner { box-shadow: inset 0 0 0 3px var(--q-win); }
+.gd-big .cell.filled.is-unpaid.winner { box-shadow: inset 0 0 0 3px var(--fill, var(--panel2)), inset 0 0 0 6px var(--q-win); }
+.gd-big .board-legend .legend-chip.is-won, .gd-big .board-legend .legend-chip.is-live, .gd-big .board-legend .lg-unpaid .legend-chip { border-width: 3px; }
 .gd-big .cell.is-unpaid .qcorners { --qc-l: 12px; --qc-o: 3px; }
 .gd-big .cell.is-unpaid::before { display: none; }
 .gd-big .board-legend .lg-corner { display: inline-flex; }
