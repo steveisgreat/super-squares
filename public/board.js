@@ -622,6 +622,7 @@
       parts.push(item('lg-corner', 'is-corner c1 is-push', 'Push'));
     }
     if (o.live) parts.push(item('lg-live', 'is-live', 'Winning now'));
+    if (o.live) parts.push(item('lg-near', 'is-near', 'One score away'));
     if (o.unpaid) parts.push(item('lg-unpaid', '', 'Not paid yet'));
     const box = document.createElement('div');
     box.className = 'board-legend';
