@@ -604,5 +604,25 @@
     axisResizeTimer = setTimeout(() => { document.querySelectorAll('.pick-fill .board-grid-outer').forEach(syncCornerInsets); fitAxisLabels(document); fitNames(document); }, 120);
   });
 
-  SBS.board = { tapNames, quarterText, renderPickBoard, renderFullBoard, renderLiveScoreBar, syncCornerInsets, fitAxisLabels, fitNames, periodLabel, pushText };
+  // The key under a full board: one entry for each border or corner mark the board can draw.
+  // won: the yellow frame of a square that won a quarter (its tag names which, or on phone
+  // widths its corner does). corners: the phone-width quarter corners and the red push corner;
+  // styles.css shows them only where the grid draws corners. unpaid: the red dashed ring.
+  function legend(opts) {
+    const o = opts || {};
+    const item = (cls, chip, words) => `<span class="lg ${cls}"><span class="legend-chip ${chip}" aria-hidden="true"></span>${words}</span>`;
+    const parts = [];
+    if (o.won) parts.push(item('lg-won', 'is-won', 'Won a quarter'));
+    if (o.corners) {
+      [['1', 'Q1'], ['2', 'Q2'], ['3', 'Q3'], ['4', 'Final']].forEach(([n, words]) => parts.push(item('lg-corner', `is-corner c${n}`, words)));
+      parts.push(item('lg-corner', 'is-corner c1 is-push', 'Push'));
+    }
+    if (o.unpaid) parts.push(item('lg-unpaid', '', 'Not paid yet'));
+    const box = document.createElement('div');
+    box.className = 'board-legend';
+    box.innerHTML = parts.join('');
+    return box;
+  }
+
+  SBS.board = { tapNames, quarterText, renderPickBoard, renderFullBoard, renderLiveScoreBar, syncCornerInsets, fitAxisLabels, fitNames, periodLabel, pushText, legend };
 })();

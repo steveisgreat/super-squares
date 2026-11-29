@@ -416,7 +416,7 @@
       SBS.board.fitNames(boardHolder);
     }
     SBS.board.renderFullBoard(boardHolder, game, computed, null, { zoom: true, liveBar: 'live' });
-    boardCard.appendChild(el('div', 'board-legend', '<span class="legend-chip"></span> Square is claimed but not paid for'));
+    boardCard.appendChild(SBS.board.legend({ won: true, corners: true, unpaid: true }));
 
     // ---- Results panel ----
     const resultsCard = el('div', 'card gd-results');

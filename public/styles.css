@@ -1149,6 +1149,7 @@ body.tv-fullscreen .tv-header .live-score-bar { font-size: var(--fs-2xl); }
 }
 .board-legend .legend-chip {
   display: inline-block;
+  flex: none;
   width: 14px;
   height: 14px;
   border-radius: var(--r-xs);
@@ -1156,6 +1157,19 @@ body.tv-fullscreen .tv-header .live-score-bar { font-size: var(--fs-2xl); }
   border: 2px dashed var(--danger);
   box-sizing: border-box;
 }
+/* The full board's key (SBS.board.legend): one entry per mark, wrapping on narrow screens. */
+.board-legend:has(.lg) { flex-wrap: wrap; gap: 6px 16px; }
+.board-legend .lg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.board-legend .legend-chip.is-won { border: 2px solid var(--q-win); }
+.board-legend .legend-chip.is-corner { position: relative; overflow: hidden; border: 1px solid var(--border); }
+.board-legend .legend-chip.is-corner::before { content: ''; position: absolute; width: 0; height: 0; --qc: var(--q-win); }
+.board-legend .legend-chip.is-push::before { --qc: var(--danger); }
+.board-legend .legend-chip.c1::before { top: 0; left: 0; border-top: 8px solid var(--qc); border-right: 8px solid transparent; }
+.board-legend .legend-chip.c2::before { top: 0; right: 0; border-top: 8px solid var(--qc); border-left: 8px solid transparent; }
+.board-legend .legend-chip.c3::before { bottom: 0; left: 0; border-bottom: 8px solid var(--qc); border-right: 8px solid transparent; }
+.board-legend .legend-chip.c4::before { bottom: 0; right: 0; border-bottom: 8px solid var(--qc); border-left: 8px solid transparent; }
+/* Corners are drawn only on the phone-width Game Day grid (below), so their key shows only there. */
+.board-legend .lg-corner { display: none; }
 
 /* Payout tracking (R21): host-only, never on the TV or player views. */
 .who-to-pay { margin-top: 16px; }
@@ -3829,6 +3843,8 @@ button.gd-bar-btn.gd-edit[aria-pressed="true"] { background: var(--accent-soft);
   .gd-phone .cell .qcorners, .tv-screen .tv-board-wrap .cell .qcorners { display: block; position: absolute; inset: 0; pointer-events: none; }
   /* No room for the $ tag in a 27 px square, and the corners use all four: the dashed ring says it. */
   .gd-phone .cell.is-unpaid::before, .pick-fill.is-tabbed .cell.is-unpaid::before { display: none; }
+  /* The corners above are drawn here, so the legend keys them. */
+  .gd-phone .board-legend .lg-corner { display: inline-flex; }
 }
 
 /* A phone on its side keeps full names, but in a square about 24 px tall a badge cannot be read:
