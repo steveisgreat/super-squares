@@ -221,8 +221,13 @@
     // then on a wide screen the join chip and the "On the TV" pill, then Party View and Connect.
     const bar = topbar('', [], { hideIcon: true });
     bar.classList.add('gd-topbar');
-    if (phone) bar.classList.add('gd-topbar-phone');
-    else bar.classList.add('gd-topbar-center'); // from 1024 px the matchup is centered, as on the picking screen (R35)
+    // A tablet gets the phone's bar (matchup centered, no description, one menu) but keeps the
+    // wide layout below it and Party View's TV board.
+    const tablet = SBS.ui.isTablet();
+    const menuBar = phone || tablet;
+    if (menuBar) bar.classList.add('gd-topbar-phone');
+    if (tablet) bar.classList.add('gd-topbar-tablet');
+    else if (!phone) bar.classList.add('gd-topbar-center'); // from 1024 px the matchup is centered, as on the picking screen (R35)
     const head = el('div', 'gd-head');
     const match = el('h1', 'gd-match badge-fit',
       `${teamBadge(game, 'A', { logoSize: 20, cls: 'team-badge-sm' })}<span class="vs-sep">vs</span>${teamBadge(game, 'B', { logoSize: 20, cls: 'team-badge-sm' })}`);
@@ -230,8 +235,8 @@
     bar.replaceChild(head, bar.querySelector('h1'));
     const nav = bar.querySelector('.nav');
 
-    if (!phone && game.joinCode) nav.appendChild(SBS.playerView.joinChip(game));
-    if (!phone) {
+    if (!menuBar && game.joinCode) nav.appendChild(SBS.playerView.joinChip(game));
+    if (!menuBar) {
       const pill = el('button', 'gd-onair', '<span class="gd-onair-dot" aria-hidden="true"></span>On the TV &middot; Stop');
       pill.type = 'button';
       pill.addEventListener('click', () => { SBS.present.stop(game.id); });
@@ -287,22 +292,26 @@
     // Back on the same board after leaving it (the popup closed with the screen): carry on with its changes.
     if (gdEdit && gdEdit.id === game.id && !(gdPopup && gdPopup.isOpen())) setTimeout(showEditor, 0);
     const connectBtn = SBS.deviceChooser.button(game);
-    if (phone) {
-      // A phone keeps the bar to Home, the matchup (centered) and one menu: Connect, Party View,
-      // Edit game. Each item does what its wide-screen button does; Edit hands focus back to the menu.
+    if (menuBar) {
+      // A phone or tablet keeps the bar to Home, the matchup (centered) and one menu: Connect, Party
+      // View, Edit game; a tablet adds the join link and, while the board is on a TV, Stop. Each item
+      // does what its wide-screen button does; Edit hands focus back to the menu.
       const menuBtn = el('button', 'gd-bar-btn gd-icon-only gd-menu', MENU_ICON);
       menuBtn.type = 'button';
       menuBtn.setAttribute('aria-label', 'Menu');
       menuBtn.setAttribute('aria-haspopup', 'dialog');
       menuBtn.setAttribute('aria-expanded', 'false');
       const icon = (b) => b.querySelector('svg').outerHTML;
+      const joinNote = tablet ? SBS.ui.menuNote(bar) : null;
       menuBtn.addEventListener('click', () => SBS.showMenu(menuBtn, {
         label: 'Game Day menu',
         dropdown: true,
         items: [
+          ...(tablet && game.joinCode ? [{ label: `Join code ${game.joinCode}`, sub: 'Copy the join link', icon: SBS.ui.COPY_ICON, onSelect: () => SBS.playerView.copyJoinLink(game, joinNote) }] : []),
           { label: 'Connect', icon: icon(connectBtn), onSelect: () => SBS.deviceChooser.open(game, menuBtn) },
           { label: 'Party View', icon: icon(partyBtn), onSelect: () => partyBtn.click() },
-          { label: 'Edit game', icon: icon(editBtn), onSelect: () => toggleEdit() }
+          { label: 'Edit game', icon: icon(editBtn), onSelect: () => toggleEdit() },
+          ...(tablet && SBS.present.isOpen(game.id) ? [{ label: 'Stop showing on the TV', onSelect: () => SBS.present.stop(game.id) }] : [])
         ]
       }));
       gdEditBtn = menuBtn;

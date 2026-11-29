@@ -388,6 +388,9 @@ body {
 .header-icon { color: var(--accent); flex-shrink: 0; }
 /* Home: the same size and place (20 px in, top left) on every screen that has it. */
 .topbar .home-btn { width: 44px; height: 44px; flex: none; }
+/* The house is drawn larger than its 20 px default so it weighs the same as the menu's three bars;
+   the 44 px button, and so the bar, stays the same size. */
+.topbar .home-btn svg { width: 26px; height: 26px; flex: none; }
 /* The page header (New game, Theme; Edit game's .eg-head matches): round Back at the left, the
    title beside it, a pill or actions at the right. */
 .topbar.page-topbar { flex-wrap: nowrap; justify-content: flex-start; min-height: 64px; padding: 10px 14px; }
@@ -2829,6 +2832,15 @@ button.gd-onair {
   .gd-topbar-phone .gd-match { gap: 5px; }
   .gd-topbar-phone .gd-match .vs-sep { font-size: var(--fs-xs); }
 }
+/* A tablet (Game Day and picking): the phone's bar at tablet size. Home, the matchup at the true
+   center with no description, one menu. The note says what a menu item did ("Link copied"). */
+.topbar.gd-topbar-tablet { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 12px; padding: 6px 16px; min-height: 64px; }
+.gd-topbar-tablet .gd-meta { display: none; }
+.gd-topbar-tablet .gd-head { align-items: center; justify-content: center; }
+.gd-topbar-tablet .gd-match { max-width: 100%; justify-content: center; font-size: var(--fs-xl); }
+.gd-topbar-tablet .gd-match .team-badge { font-size: var(--fs-md); }
+.gd-topbar-tablet .nav { justify-content: flex-end; }
+.gd-topbar-tablet .menu-note { right: 16px; }
 
 /* ---- Picking screen (redesign of R25) ----
    Two columns from 1024 px (one panel with Add squares and Players tabs, then the board), one

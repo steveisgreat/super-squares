@@ -34,30 +34,38 @@
     // Party View and Connect; a phone folds Connect and Edit game into one menu.
     const bar = topbar('', [], { hideIcon: true });
     bar.classList.add('gd-topbar', 'pick-topbar');
-    if (phone) bar.classList.add('gd-topbar-phone');
+    // A tablet gets the phone's bar (matchup centered, no description, one menu); the rest stays wide.
+    const tablet = SBS.ui.isTablet();
+    const menuBar = phone || tablet;
+    if (menuBar) bar.classList.add('gd-topbar-phone');
+    if (tablet) bar.classList.add('gd-topbar-tablet');
     const head = el('div', 'gd-head');
     const match = el('h1', 'gd-match badge-fit',
       `${teamBadge(game, 'A', { logoSize: 20, cls: 'team-badge-sm' })}<span class="vs-sep">vs</span>${teamBadge(game, 'B', { logoSize: 20, cls: 'team-badge-sm' })}`);
     head.append(match, el('div', 'gd-meta', headerMeta));
     bar.replaceChild(head, bar.querySelector('h1'));
     const nav = bar.querySelector('.nav');
-    if (!phone && game.joinCode) nav.appendChild(SBS.playerView.joinChip(game));
+    if (!menuBar && game.joinCode) nav.appendChild(SBS.playerView.joinChip(game));
     const editBtn = SBS.editForm.barButton(phone, () => SBS.editForm.open(game.id, 'picking'));
     const connectBtn = SBS.deviceChooser.button(game);
-    if (phone) {
-      // A phone keeps the bar to Home, the matchup and one menu, as on Game Day: Connect and
-      // Edit game. No Party View: the phone's mirror opens once the numbers are drawn.
+    if (menuBar) {
+      // A phone or tablet keeps the bar to Home, the matchup and one menu, as on Game Day: Connect
+      // and Edit game. A tablet adds the join link and Party View (the TV board); a phone has no
+      // Party View, since its mirror opens once the numbers are drawn.
       const menuBtn = el('button', 'gd-bar-btn gd-icon-only gd-menu', SBS.ui.MENU_ICON);
       menuBtn.type = 'button';
       menuBtn.setAttribute('aria-label', 'Menu');
       menuBtn.setAttribute('aria-haspopup', 'dialog');
       menuBtn.setAttribute('aria-expanded', 'false');
       const icon = (b) => b.querySelector('svg').outerHTML;
+      const joinNote = tablet ? SBS.ui.menuNote(bar) : null;
       menuBtn.addEventListener('click', () => SBS.showMenu(menuBtn, {
         label: 'Game menu',
         dropdown: true,
         items: [
+          ...(tablet && game.joinCode ? [{ label: `Join code ${game.joinCode}`, sub: 'Copy the join link', icon: SBS.ui.COPY_ICON, onSelect: () => SBS.playerView.copyJoinLink(game, joinNote) }] : []),
           { label: 'Connect', icon: icon(connectBtn), onSelect: () => SBS.deviceChooser.open(game, menuBtn) },
+          ...(tablet ? [{ label: 'Party View', icon: SBS.ui.MAXIMIZE_ICON, onSelect: () => SBS.go({ screen: 'tv', id: game.id, from: 'board' }) }] : []),
           { label: 'Edit game', icon: icon(editBtn), onSelect: () => editBtn.click() }
         ]
       }));
