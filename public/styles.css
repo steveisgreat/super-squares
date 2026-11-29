@@ -4184,7 +4184,8 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
 .gd-big .cell.head.corner { background: var(--panel); }
 /* An upright iPad's Players tab: bigger names. */
 /* The squares-and-owed line sits after the name, a step smaller. */
-.gd-big button.fill-player-info { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 14px; }
+.gd-big button.fill-player-info { display: flex; align-items: center; align-content: center; flex-wrap: wrap; gap: 2px 14px; }
+.gd-big .fill-player { align-items: center; }
 .gd-big .fill-player-info .player-name { font-size: var(--fs-xl); font-weight: 700; line-height: 1.2; }
 .gd-big .fill-player-info .player-sub { font-size: var(--fs-md); margin-top: 0; }
 .gd-big .fill-player-dot { width: 12px; height: 12px; }
