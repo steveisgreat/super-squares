@@ -924,13 +924,17 @@
           drawWide(computeGame(game));
           scorePanel.update();
         } else {
-          resultsCard.append(scorePanel.el, qsec, whoCard);
-          layout.append(boardCard, resultsCard);
-          side.remove();
+          // Narrower than 1024 px but not a phone (an iPad upright): the same tabbed panel, under
+          // the board, so Live, Players and Helpers are here too.
+          selectWide(wideTab, false);
+          scorePane.append(scorePanel.el, whoCard, qsec);
+          layout.append(boardCard, side);
+          resultsCard.remove();
           stage.remove();
           main.insertBefore(strip, layout);
           scorePanel.update();
         }
+        side.classList.toggle('gd-side-below', !wide);
         if (focused && focused !== document.activeElement && document.body.contains(focused) && focused !== document.body) focused.focus();
         fitTeamBadges(boardHolder);
         SBS.board.fitNames(boardHolder);
@@ -948,7 +952,7 @@
         if (unplaceCards) unplaceCards();
         app.classList.remove('fit-screen');
       });
-      if (wideQuery.matches) placeCards();
+      placeCards();
     }
 
     // Tracks the most recent Final "Randomly Draw Winner" event this board
