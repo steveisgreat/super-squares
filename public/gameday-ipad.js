@@ -54,12 +54,27 @@
       return b;
     };
     line.append(
-      el('span', 'gdi-team', teamBadge(game, 'A', { logoSize: 22, cls: 'team-badge-sm' })),
+      el('span', 'gdi-team is-a', teamBadge(game, 'A', { logoSize: 22, cls: 'team-badge-sm' })),
       mk('a'), el('span', 'gdi-dash', '–'), mk('b'),
-      el('span', 'gdi-team', teamBadge(game, 'B', { logoSize: 22, cls: 'team-badge-sm' })));
+      el('span', 'gdi-team is-b', teamBadge(game, 'B', { logoSize: 22, cls: 'team-badge-sm' })));
     const tag = el('span', 'gdi-status');
     tag.setAttribute('role', 'status');
     box.append(line, tag);
+
+    // The dash sits in the middle of the bar: both pills take the wider one's width, and both
+    // numbers the wider score's width (a 2-digit score against a 1-digit one stays balanced).
+    function balance() {
+      if (!line.isConnected) return;
+      const pills = Array.from(line.querySelectorAll('.team-badge'));
+      pills.forEach(p => { p.style.minWidth = ''; });
+      const w = Math.max(...pills.map(p => p.getBoundingClientRect().width));
+      if (w > 0) pills.forEach(p => { p.style.minWidth = Math.ceil(w) + 'px'; });
+    }
+    let balanceTimer = null;
+    const balanceSoon = () => { clearTimeout(balanceTimer); balanceTimer = setTimeout(balance, 200); };
+    window.addEventListener('resize', balanceSoon);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', balanceSoon);
+    requestAnimationFrame(balance);
 
     function update(g) {
       const n = now(g);
@@ -81,6 +96,7 @@
         }
       });
       lastScore[g.id] = { a: n.a, b: n.b };
+      line.style.setProperty('--gdi-digits', String(Math.max(1, String(n.a === null ? '' : n.a).length, String(n.b === null ? '' : n.b).length)));
       const words = { pre: '', live: 'LIVE', half: 'HALFTIME', final: 'FINAL' };
       tag.className = 'gdi-status is-' + n.phase;
       tag.innerHTML = n.phase === 'live' ? '<i aria-hidden="true"></i>LIVE' : words[n.phase];
@@ -98,8 +114,19 @@
       const when = SBS.ui.formatKickoffTime(g.kickoffTime);
       return { val: 'Pregame', sub: when || 'Not started' };
     }
-    return { val: n.period >= 5 ? 'OT' : 'Q' + n.period, sub: n.clock ? n.clock + ' left' : '' };
+    return { val: n.period >= 5 ? 'OT' : 'Q' + n.period, sub: gameTime(g, n) };
   }
+  // The time to show under the quarter: the game clock when a feed gives one (its last reading
+  // while the host holds the score or the feed is down), else the kickoff time.
+  function gameTime(g, n) {
+    if (n.clock) return n.clock + ' left';
+    const ls = g.liveScore;
+    if (ls && !ls.manual && ls.clock && ls.state !== 'pre') return ls.clock + ' left';
+    const k = g.kickoffTime ? new Date(g.kickoffTime) : null;
+    if (k && !isNaN(k.getTime())) return 'Kickoff ' + k.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return '';
+  }
+
   function scoringTile(g) {
     const mode = GL.scoringMode(g);
     if (mode === 'simulation') return { val: 'Simulation', sub: 'Practice scores', kind: 'sim' };

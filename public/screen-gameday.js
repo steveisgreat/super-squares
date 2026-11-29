@@ -872,9 +872,11 @@
       });
       // The tab is remembered for this board, so a redraw (a saved pot, a resize) keeps it.
       let wideTab = SBS.gamedayTab && SBS.gamedayTab.id === game.id && tabOrder.includes(SBS.gamedayTab.tab) ? SBS.gamedayTab.tab : 'score';
-      function selectWide(k, focus) {
+      // keep: a redraw showing what it can, which leaves the remembered tab alone (an upright
+      // iPad's Board tab, which this panel lacks, comes back after turning the iPad and back).
+      function selectWide(k, focus, keep) {
         wideTab = k;
-        SBS.gamedayTab = { id: game.id, tab: k };
+        if (!keep) SBS.gamedayTab = { id: game.id, tab: k };
         tabOrder.forEach(o => {
           const on = o === k;
           tabEls[o].setAttribute('aria-selected', on ? 'true' : 'false');
@@ -975,7 +977,7 @@
         app.classList.toggle('fit-screen', wide);
         main.classList.toggle('gd-main', wide);
         if (wide) {
-          selectWide(wideTab, false);
+          selectWide(wideTab, false, true);
           scorePane.append(scorePanel.el, whoCard, qsec);
           stage.appendChild(boardCard);
           layout.append(side, stage);
@@ -986,7 +988,7 @@
         } else {
           // Narrower than 1024 px but not a phone (an iPad upright): the same tabbed panel, under
           // the board, so Live, Players and Helpers are here too.
-          selectWide(wideTab, false);
+          selectWide(wideTab, false, true);
           scorePane.append(scorePanel.el, whoCard, qsec);
           layout.append(boardCard, side);
           resultsCard.remove();

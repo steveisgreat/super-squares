@@ -2431,7 +2431,7 @@ button.gd-tab {
   flex: 1; min-height: 44px; background: transparent; color: var(--muted);
   border: 0; border-bottom: 3px solid transparent; border-radius: 0; font-weight: 700;
 }
-button.gd-tab:hover { background: var(--panel2); color: var(--text); }
+@media (hover: hover) { button.gd-tab:hover { background: var(--panel2); color: var(--text); } }
 button.gd-tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 /* The live strip above Game Day's tabs (phone) or atop its side panel (wide). */
 .gd-live-strip { margin: 0 0 12px; }
@@ -2454,11 +2454,17 @@ button.gd-tab[aria-selected="true"] { color: var(--accent); border-bottom-color:
 .gd-topbar-ipad > .home-btn, .gd-topbar-ipad > .nav { align-self: start; }
 .gd-topbar-ipad .gd-head { align-self: center; }
 .gdi-match { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
-.gdi-scoreline { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; max-width: 100%; }
-.gdi-team { min-width: 0; font-size: var(--fs-lg); }
-.gdi-scoreline .team-badge { font-size: var(--fs-lg); }
+/* Equal outer columns keep the dash on the bar's center line; gameday-ipad.js gives both pills the
+   wider one's width and both numbers the wider score's width. */
+.gdi-match { align-self: stretch; }
+.gdi-scoreline { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-width: 0; }
+.gdi-team { min-width: 0; display: flex; font-size: var(--fs-lg); }
+.gdi-team.is-a { justify-content: flex-end; }
+.gdi-team.is-b { justify-content: flex-start; }
+.gdi-scoreline .team-badge { font-size: var(--fs-lg); justify-content: center; }
+.gdi-scoreline .team-badge-name { flex: 1 1 auto; text-align: center; }
 button.gdi-pts {
-  min-width: 1.6em; min-height: 0; padding: 0 2px; background: none; border: 0; border-radius: var(--r-sm);
+  width: calc(var(--gdi-digits, 2) * 1ch + 8px); min-width: 0; min-height: 0; padding: 0 4px; background: none; border: 0; border-radius: var(--r-sm); text-align: center;
   font-size: var(--fs-3xl); font-weight: 700; line-height: 1; color: var(--text-strong); font-variant-numeric: tabular-nums;
 }
 button.gdi-pts:not(:disabled):hover { background: var(--panel2); }
@@ -2476,6 +2482,24 @@ button.gdi-pts.is-trail { color: var(--muted); }
 .gdi-status.is-final { --c: var(--text-strong); }
 @keyframes gdi-blink { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .gdi-bump, .gdi-status.is-live i { animation: none; } }
+/* The Score tab while the host keeps score: the pad and the Quarters list fit the screen. Two plays
+   to a row, End and "Make this the final score" side by side, tighter quarter rows. */
+.main.gd-phone.gd-big { padding-bottom: 12px; }
+.gd-big .score-panel { gap: 8px; }
+.gd-big .sp-last .sp-btn { min-height: 36px; }
+.gd-big .sp-plays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.gd-big .sp-team { gap: 6px; }
+.gd-big .sp-play { min-height: 44px; padding: 0 10px; }
+.gd-big .sp-play-label { font-size: var(--fs-sm); }
+.gd-big .sp-last { padding-top: 2px; padding-bottom: 2px; }
+.gd-big .sp-actions { flex-wrap: nowrap; }
+.gd-big .sp-end { flex: 1 1 auto; min-height: 46px; }
+.gd-big button.sp-link { white-space: nowrap; }
+.gd-big .gd-results .score-panel { padding-bottom: 8px; }
+.gd-big .gd-quarters { padding-top: 6px; }
+.gd-big .gd-q { min-height: 40px; }
+.gd-big button.gd-pay { min-height: 36px; }
+.gd-big .gd-q-note { padding-bottom: 6px; }
 /* The four tiles: a second line under each value. */
 .gdi-tile .sub { font-size: var(--fs-2xs); color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-height: 1.2em; }
 .gdi-tile .lbl { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-3xs); }
@@ -2599,6 +2623,8 @@ button.gdi-pts.is-trail { color: var(--muted); }
 .helpers-change-meta time { flex: none; color: var(--muted); }
 .helpers-item { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px 14px; }
 .helpers-item-head, .helpers-job { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.helpers-job-row { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.helpers-job-row .helpers-job { flex: 1 1 11rem; min-width: 0; }
 .helpers-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
 .helpers-who strong { font-size: var(--fs-lg); overflow-wrap: anywhere; }
 .helpers-who span { font-size: var(--fs-sm); color: var(--muted); }
@@ -3709,6 +3735,8 @@ button.gd-pay.is-paid { background: var(--good-soft); color: var(--good); border
 .pick-fill.is-tabbed .board-table, .gd-phone .board-table {
   gap: 1px; padding: 0; background: var(--g-line); border: 1px solid var(--g-line); border-radius: var(--r-xs); overflow: hidden;
 }
+/* An upright iPad's grid: softer lines, so the names and highlights lead. */
+.gd-big .board-table { --g-line: color-mix(in srgb, var(--muted) 28%, var(--panel)); }
 .pick-fill.is-tabbed .cell, .pick-fill.is-tabbed .cell.empty-pick[role=button], .gd-phone .cell { background: var(--panel2); border-radius: 0; box-shadow: none; }
 .pick-fill.is-tabbed .cell.head, .gd-phone .cell.head { background: var(--panel3); color: var(--text); text-shadow: none; }
 .pick-fill.is-tabbed .cell.head.corner, .gd-phone .cell.head.corner { background: var(--panel); }

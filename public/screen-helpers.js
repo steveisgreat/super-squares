@@ -167,6 +167,9 @@
       head.append(who, remove);
       card.appendChild(head);
 
+      // Both jobs on one line, to save room (they wrap on a narrow screen).
+      const jobsRow = el('div', 'helpers-job-row');
+      card.appendChild(jobsRow);
       JOBS.forEach(job => {
         const row = el('div', 'helpers-job');
         const sw = button('helpers-switch', '<span aria-hidden="true"></span>', async () => {
@@ -191,7 +194,7 @@
         sw.setAttribute('aria-label', `${h.label}: ${job.label}`);
         sw.dataset.sw = `${h.id}-${job.key}`;
         row.append(textEl('span', '', job.label), sw);
-        card.appendChild(row);
+        jobsRow.appendChild(row);
       });
 
       const code = button('helpers-link', 'Show a new code', () => showCode(h, null));
