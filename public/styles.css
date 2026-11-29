@@ -3741,7 +3741,9 @@ button.gd-pay.is-paid { background: var(--good-soft); color: var(--good); border
 }
 /* An upright iPad's grid: softer lines, so the names and highlights lead. The board narrows to
    fit the screen (fitBoardHeight), centered. */
-.gd-big .board-table { --g-line: color-mix(in srgb, var(--muted) 28%, var(--panel)); }
+/* Near-black seams: the 1 px gap lands on 1-2 screen pixels under the iPad's 1.3 zoom, and a light
+   line there read as thick, uneven bars between colored squares. A dark one reads as a clean seam. */
+.gd-big .board-table { --g-line: color-mix(in srgb, var(--panel) 30%, #000); }
 .gd-big .gd-board-holder { margin-inline: auto; }
 .gd-big .board-legend { justify-content: center; }
 /* The square winning now: its frame glows and pulses inward; the name stays still. */
