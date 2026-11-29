@@ -367,6 +367,7 @@
           const key = `${r}-${c}`;
           if (liveHighlight.winnerKey === key) cls += ' live-winner';
           else if (liveHighlight.nearKeys.has(key)) cls += ' live-near';
+          else if (liveHighlight.dimKeys && liveHighlight.dimKeys.has(key)) cls += ' live-near live-dim';
         }
 
         // The TV never shows who hasn't paid (R22 design rule); the host's own

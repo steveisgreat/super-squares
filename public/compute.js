@@ -183,19 +183,31 @@
 
   // Deltas covering every realistic next scoring play, per league.
   // NFL: safety (2), field goal (3), touchdown without the kick (6), touchdown
-  // with the kick (7), or a two-point conversion (8). Kept flat rather than
-  // trying to detect the brief window between a TD landing (+6) and the PAT
-  // resolving (+7/+8): the 2-point square is already highlighted before the
-  // snap, and nothing needs to change when the PAT resolves either way.
+  // with the kick (7). When going for two is the usual call (goesForTwo), a
+  // touchdown plus the two-point try (8) takes the place of 7.
   // NBA: free throw (1), field goal (2), three (3).
   // Other: the sport is unknown, so no near squares, only the current winner.
-  const NEAR_SCORE_DELTAS = { nfl: [2, 3, 6, 7, 8], nba: [1, 2, 3], other: [] };
+  const NEAR_SCORE_DELTAS = { nfl: [2, 3, 6, 7], nba: [1, 2, 3], other: [] };
+
+  // The classic two-point chart: after a touchdown, a team trailing by 2, 5, 9 or 12, or
+  // leading by 1 or 5, goes for two. Teams follow it mostly late, so it counts only from the
+  // 4th quarter on (period 5+ is overtime); an unknown quarter counts as early.
+  const GO_FOR_TWO_MARGINS = [-2, -5, -9, -12, 1, 5];
+  function goesForTwo(period, marginAfterTouchdown) {
+    return typeof period === 'number' && period >= 4 && GO_FOR_TWO_MARGINS.includes(marginAfterTouchdown);
+  }
 
   // The square that would win right now if the live/simulated score ended
   // exactly as-is, plus every square one probable score away for either
   // team. Used only by the TV screen to show where the game is heading
   // before a quarter (or the whole game) actually locks in — returns null
   // whenever there's no live feed in progress or no axis numbers yet.
+  //
+  // NFL, when the ESPN feed says more (liveScore.tryPending / .possession, 'a' or 'b'):
+  //   a touchdown whose try is still to come: only that team's +1 square, or its +2
+  //     square instead when the chart says go for two;
+  //   a team with the ball: its squares are near, the other team's are dimKeys (shown dimmer).
+  // Otherwise both teams' squares are near.
   function computeLiveHighlight(game) {
     const live = game.liveScore;
     if (!live || live.state !== 'in') return null;
@@ -208,20 +220,43 @@
 
     const winnerKey = `${liveRow}-${liveCol}`;
     const nearKeys = new Set();
-    (NEAR_SCORE_DELTAS[game.league] || NEAR_SCORE_DELTAS.other).forEach(delta => {
-      const row = findRow(game, lastDigit(live.a + delta));
-      if (row >= 0) {
-        const key = `${row}-${liveCol}`;
-        if (key !== winnerKey) nearKeys.add(key);
+    const dimKeys = new Set();
+    const nfl = game.league === 'nfl';
+    const score = { a: live.a, b: live.b };
+    const other = side => (side === 'a' ? 'b' : 'a');
+    // The square `delta` points away for one team, or null when the numbers miss it.
+    const keyFor = (side, delta) => {
+      if (side === 'a') {
+        const row = findRow(game, lastDigit(live.a + delta));
+        return row >= 0 ? `${row}-${liveCol}` : null;
       }
       const col = findCol(game, lastDigit(live.b + delta));
-      if (col >= 0) {
-        const key = `${liveRow}-${col}`;
-        if (key !== winnerKey) nearKeys.add(key);
-      }
+      return col >= 0 ? `${liveRow}-${col}` : null;
+    };
+    const add = (set, side, deltas) => deltas.forEach(d => {
+      const key = keyFor(side, d);
+      if (key && key !== winnerKey) set.add(key);
     });
+    const deltasFor = side => {
+      const base = NEAR_SCORE_DELTAS[game.league] || NEAR_SCORE_DELTAS.other;
+      return nfl && goesForTwo(live.period, score[side] + 6 - score[other(side)]) ? base.map(d => (d === 7 ? 8 : d)) : base;
+    };
 
-    return { winnerKey, nearKeys };
+    const pending = nfl && (live.tryPending === 'a' || live.tryPending === 'b') ? live.tryPending : null;
+    const ball = nfl && (live.possession === 'a' || live.possession === 'b') ? live.possession : null;
+    if (pending) {
+      // The touchdown's 6 is already in the score.
+      add(nearKeys, pending, goesForTwo(live.period, score[pending] - score[other(pending)]) ? [2] : [1]);
+    } else if (ball) {
+      add(nearKeys, ball, deltasFor(ball));
+      add(dimKeys, other(ball), deltasFor(other(ball)));
+      nearKeys.forEach(k => dimKeys.delete(k));
+    } else {
+      add(nearKeys, 'a', deltasFor('a'));
+      add(nearKeys, 'b', deltasFor('b'));
+    }
+
+    return { winnerKey, nearKeys, dimKeys };
   }
 
   // A pushed quarter never actually pays anyone — its whole amount rolls
