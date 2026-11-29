@@ -4117,9 +4117,20 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
   color: color-mix(in srgb, var(--who, var(--text)) 15%, var(--text-strong));
   text-shadow: 0 1px 2px rgb(0 0 0 / 55%);
 }
-.gd-big .cell.winner .name-txt, .gd-big .cell.pushed .name-txt { padding-top: 9px; }
+/* A won quarter is a corner triangle, as on the phone grid, a little larger (Q1 top left, Q2 top
+   right, Q3 bottom left, Final bottom right); the badge text stays for screen readers. The corners
+   use all four, so the dashed ring alone marks an unpaid square. */
+.gd-big .cell .badge { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gd-big .cell .badges { top: 0; right: 0; width: 0; height: 0; gap: 0; }
+.gd-big .cell .qcorners { display: block; position: absolute; inset: 0; pointer-events: none; --qc-l: 13px; }
+/* The unpaid ring at full strength: thick enough that the iPad's scaling cannot blur it thin. */
+.gd-big { --unpaid: #ff3347; } /* a brighter red than the default, for the ring and its key */
+.gd-big .cell.is-unpaid { outline: 3px dashed var(--unpaid); outline-offset: -3px; }
+.gd-big .cell.is-unpaid .qcorners { --qc-l: 12px; --qc-o: 3px; }
+.gd-big .cell.is-unpaid::before { display: none; }
+.gd-big .board-legend .lg-corner { display: inline-flex; }
+.gd-big .board-legend .legend-chip.is-corner { border: 1px solid var(--border); background: var(--panel2); }
 .gd-big .cell.filled { --fill: color-mix(in srgb, var(--who, var(--muted)) 42%, var(--panel)); background: var(--fill); }
 .gd-big .cell:not(.head):not(.filled):not(.pushed) { background: color-mix(in srgb, var(--panel) 65%, #000); }
-.gd-big .cell.is-unpaid::before { left: 2px; bottom: 2px; padding: 1px 2px; font-size: 0.45rem; opacity: 0.9; }
 .gd-big .cell.head { background: color-mix(in srgb, var(--panel) 55%, #000); color: var(--accent); font-size: var(--fs-md); font-weight: 800; text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.45); }
 .gd-big .cell.head.corner { background: var(--panel); }
