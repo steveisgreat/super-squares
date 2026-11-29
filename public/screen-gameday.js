@@ -243,6 +243,13 @@
       `${teamBadge(game, 'A', { logoSize: 20, cls: 'team-badge-sm' })}<span class="vs-sep">vs</span>${teamBadge(game, 'B', { logoSize: 20, cls: 'team-badge-sm' })}`);
     head.append(match, el('div', 'gd-meta', headerMeta));
     bar.replaceChild(head, bar.querySelector('h1'));
+    // An upright iPad (mock: docs/working/mockups/gameday-ipad-locked.html): the score and the game
+    // status sit between the team badges, and tapping a number types it while the host keeps score.
+    const ipadHead = tabletUpright ? SBS.gdIpad.header(game, (side) => scorePanel.type(side)) : null;
+    if (ipadHead) {
+      head.replaceChildren(ipadHead.el);
+      bar.classList.add('gd-topbar-ipad');
+    }
     const nav = bar.querySelector('.nav');
 
     if (!menuBar && game.joinCode) nav.appendChild(SBS.playerView.joinChip(game));
@@ -337,7 +344,12 @@
     const strip = el('div', 'board-head');
     const filled = game.squares.filter(s => s).length;
     const unpaidNow = unpaidTotal(game);
-    strip.innerHTML = `
+    strip.innerHTML = tabletUpright ? `
+      <div class="board-stat gdi-tile is-quarter"><span class="val" data-v="q"></span><span class="sub" data-v="qsub"></span><span class="lbl">Quarter</span></div>
+      <div class="board-stat gdi-tile is-mode"><span class="val"><span class="gdi-dot" aria-hidden="true"></span><span data-v="mode"></span></span><span class="sub" data-v="modesub"></span><span class="lbl">Scoring</span></div>
+      <label class="board-stat gdi-tile is-pot"><span class="val pot-line">$<input type="number" id="pot-input" class="val-input" min="0" step="1" value="${Math.round(computed.pot)}" aria-label="Total pot"></span><span class="sub">${isPotEdited ? 'Edited' : `${filled} × ${money(game.squarePrice)}`}</span><span class="lbl">Total pot</span></label>
+      <div class="board-stat gdi-tile is-unpaid${unpaidNow > 0 ? ' warn' : ''} clickable" id="unpaid-stat" role="button" tabindex="0"><span class="val" data-v="unpaid">${money(unpaidNow)}</span><span class="sub" data-v="unpaidsub"></span><span class="lbl">Unpaid</span></div>
+    ` : `
       <div class="board-stat is-sold"><span class="val" data-v="sold">${filled}</span><span class="lbl">Sold</span></div>
       <label class="board-stat is-pot"><span class="val pot-line">$<input type="number" id="pot-input" class="val-input" min="0" step="1" value="${Math.round(computed.pot)}"></span><span class="lbl">Pot${isPotEdited ? ' <span class="pot-edited-tag">(edited)</span>' : ''}</span></label>
       <div class="board-stat is-price"><span class="val">${money(game.squarePrice)}</span><span class="lbl">Per square</span></div>
@@ -345,6 +357,7 @@
     `;
     main.appendChild(strip);
     strip.querySelector('#unpaid-stat').addEventListener('click', () => showPlayers());
+    if (tabletUpright) strip.querySelector('#unpaid-stat').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPlayers(); } });
     // The box is as wide as the number in it, so the "$" sits against it.
     const stripPot = strip.querySelector('#pot-input');
     const sizeStripPot = () => { stripPot.style.width = Math.max(1, stripPot.value.length) + 'ch'; };
@@ -353,11 +366,26 @@
     // Brings the numbers up to date in place (a poll, a Paid pill). The pot box is left alone while
     // the host is typing in it.
     function drawStrip() {
-      strip.querySelector('[data-v="sold"]').textContent = String(game.squares.filter(sq => sq).length);
+      const sold = strip.querySelector('[data-v="sold"]');
+      if (sold) sold.textContent = String(game.squares.filter(sq => sq).length);
+      if (tabletUpright) drawIpadTiles();
       const unpaid = unpaidTotal(game);
       strip.querySelector('[data-v="unpaid"]').textContent = money(unpaid);
       strip.querySelector('#unpaid-stat').classList.toggle('warn', unpaid > 0);
       if (document.activeElement !== stripPot) { stripPot.value = String(Math.round(computeGame(game).pot)); sizeStripPot(); }
+    }
+
+    // An upright iPad's tiles: the quarter and clock, the scoring mode, and who still owes.
+    function drawIpadTiles() {
+      const q = SBS.gdIpad.quarterTile(game);
+      strip.querySelector('[data-v="q"]').textContent = q.val;
+      strip.querySelector('[data-v="qsub"]').textContent = q.sub;
+      const m = SBS.gdIpad.scoringTile(game);
+      strip.querySelector('[data-v="mode"]').textContent = m.val;
+      strip.querySelector('[data-v="modesub"]').textContent = m.sub;
+      strip.querySelector('.is-mode').dataset.kind = m.kind;
+      const owing = SBS.players.playerSummaries(game).filter(p => p.owed > 0).length;
+      strip.querySelector('[data-v="unpaidsub"]').textContent = owing ? `${owing} ${owing === 1 ? 'player owes' : 'players owe'}` : 'All paid';
     }
 
     // Blanking the field clears the override and falls back to the actual
@@ -410,8 +438,13 @@
     const layout = el('div', 'pick-layout board-first');
     // "Live scoring is Active / Offline" above the tabs, shared by every tab (a Live board only).
     // Phone: the strip, then tabs; each tab shows one panel. Wide: the strip tops the side panel.
-    const liveStrip = SBS.scorePanel.liveStrip();
-    const updateLiveStrip = () => liveStrip.update(game);
+    // An upright iPad has its info strip there instead, always shown, and keeps its header and tiles
+    // current from the same calls.
+    const liveStrip = tabletUpright ? SBS.gdIpad.infoStrip() : SBS.scorePanel.liveStrip();
+    const updateLiveStrip = () => {
+      liveStrip.update(game);
+      if (ipadHead) { ipadHead.update(game); drawStrip(); }
+    };
     updateLiveStrip();
     if (phoneLayout) main.appendChild(liveStrip.el);
     const tabBar = phoneLayout ? el('div', 'gd-tabs') : null;
@@ -445,6 +478,7 @@
     const scorePanel = SBS.scorePanel.create({
       quarters: false,
       liveNote: false, // the live strip sits above the tabs
+      numbers: tabletUpright ? false : undefined, // an upright iPad shows the score in its header
       // The winner the server drew: spin for it here at once, as the TV does on its next poll.
       onDrawn: (g) => {
         const info = g.results && g.results.final && g.results.final.autoResolve;
@@ -488,15 +522,18 @@
     players.draw();
     // The Unpaid tile opens the Players tab (set once the tabs exist).
     let showPlayers = () => {};
+    // An upright iPad shows Live only where who is winning moves with each score (the feed, a
+    // simulation, or a host keeping every score).
+    const liveTab = !tabletUpright || SBS.gdIpad.showsLiveTab(game);
     if (phoneLayout) {
-      layout.appendChild(livePane);
+      if (liveTab) layout.appendChild(livePane);
       drawLive();
       const playersCard = players.el;
       layout.appendChild(playersCard);
 
       const panels = { score: resultsCard, board: boardCard, live: livePane, players: playersCard };
       const names = { score: 'Score', board: 'Board', live: 'Live', players: 'Players', helpers: 'Helpers' };
-      const order = ['score', 'board', 'live', 'players'];
+      const order = liveTab ? ['score', 'board', 'live', 'players'] : ['score', 'board', 'players'];
       // An upright iPad has room for a fifth tab: Helpers, as on the wide panel.
       let helpersTab = null;
       if (tabletUpright) {
@@ -548,7 +585,8 @@
         if (helpersTab) { if (k === 'helpers') helpersTab.show(); else helpersTab.stop(); }
       }
       select(tab, false);
-      showPlayers = () => select('players', true);
+      // The Unpaid tile: on an upright iPad, straight to the players who owe.
+      showPlayers = () => { if (tabletUpright) players.setFilter('owes'); select('players', true); };
 
     }
     // A wide screen (R35) keeps its panel in sync from here; set once that panel is built.
@@ -683,6 +721,7 @@
     }
 
     function refreshResults(c) {
+      if (ipadHead) updateLiveStrip(); // a payout changes the info strip
       renderWhoToPay();
       drawRows(c);
       drawWide(c);

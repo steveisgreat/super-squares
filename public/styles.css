@@ -2448,6 +2448,59 @@ button.gd-tab[aria-selected="true"] { color: var(--accent); border-bottom-color:
 .gd-phone .cell .badge { font-size: 0.45rem; padding: 0 2px; }
 .gd-phone .cell .badges { top: 0; right: 1px; }
 
+/* ---- Game Day on an upright iPad (gameday-ipad.js) ---- */
+/* Home and the menu sit in the top corners; the matchup, score and status fill the middle. */
+.topbar.gd-topbar-ipad { align-items: start; padding: 10px 16px 8px; min-height: 0; }
+.gd-topbar-ipad > .home-btn, .gd-topbar-ipad > .nav { align-self: start; }
+.gd-topbar-ipad .gd-head { align-self: center; }
+.gdi-match { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+.gdi-scoreline { display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 0; max-width: 100%; }
+.gdi-team { min-width: 0; font-size: var(--fs-lg); }
+.gdi-scoreline .team-badge { font-size: var(--fs-lg); }
+button.gdi-pts {
+  min-width: 1.6em; min-height: 0; padding: 0 2px; background: none; border: 0; border-radius: var(--r-sm);
+  font-size: var(--fs-3xl); font-weight: 700; line-height: 1; color: var(--text-strong); font-variant-numeric: tabular-nums;
+}
+button.gdi-pts:not(:disabled):hover { background: var(--panel2); }
+button.gdi-pts:disabled { opacity: 1; cursor: default; }
+button.gdi-pts.is-trail { color: var(--muted); }
+.gdi-dash { font-size: var(--fs-xl); color: var(--muted); }
+/* A score that just changed, from the feed or a tap. */
+.gdi-bump { animation: gdi-bump 0.7s ease-out; }
+@keyframes gdi-bump { 0% { color: var(--q-win); transform: scale(1.4); text-shadow: 0 0 14px rgba(var(--q-win-rgb), 0.7); } 100% { transform: scale(1); } }
+.gdi-status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--r-pill); font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.12em; --c: var(--muted); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
+.gdi-status[hidden] { display: none; }
+.gdi-status.is-live { --c: var(--live); }
+.gdi-status.is-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); animation: gdi-blink 1.4s ease-in-out infinite; }
+.gdi-status.is-half { --c: var(--warn); }
+.gdi-status.is-final { --c: var(--text-strong); }
+@keyframes gdi-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .gdi-bump, .gdi-status.is-live i { animation: none; } }
+/* The four tiles: a second line under each value. */
+.gdi-tile .sub { font-size: var(--fs-2xs); color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; min-height: 1.2em; }
+.gdi-tile .lbl { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-3xs); }
+.gdi-tile.is-pot .val { color: var(--live); }
+.gdi-tile.is-unpaid:not(.warn) .val { color: var(--live); }
+.gdi-tile.is-unpaid.warn { background: color-mix(in srgb, var(--danger) 8%, var(--panel)); }
+.gdi-tile.is-mode { --c: var(--accent); }
+.gdi-tile.is-mode[data-kind="good"] { --c: var(--live); }
+.gdi-tile.is-mode[data-kind="warn"] { --c: var(--warn); }
+.gdi-tile.is-mode[data-kind="bad"] { --c: var(--bad-text); }
+.gdi-tile.is-mode[data-kind="sim"] { --c: #b388ff; }
+.gdi-tile.is-mode[data-kind="bad"] .sub { color: var(--c); }
+.gdi-dot { display: inline-block; width: 0.45em; height: 0.45em; border-radius: 50%; margin-right: 0.3em; vertical-align: 0.12em; background: var(--c); box-shadow: 0 0 6px var(--c); }
+/* The info strip under the tiles: always there, colored by what it says. */
+.gdi-info { --c: var(--accent); display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; padding: 9px 12px; border-radius: var(--r-md); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 10%, var(--panel)); font-size: var(--fs-sm); line-height: 1.35; }
+.gdi-info.is-good { --c: var(--live); }
+.gdi-info.is-warn { --c: var(--warn); }
+.gdi-info.is-bad { --c: var(--bad-text); background: var(--danger-soft); border-color: var(--danger-border); }
+.gdi-info.is-sim { --c: #b388ff; }
+.gdi-info-dot { flex: none; width: 9px; height: 9px; margin-top: 0.4em; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.gdi-info.is-good .gdi-info-dot, .gdi-info.is-bad .gdi-info-dot { animation: gdi-blink 1.8s ease-in-out infinite; }
+.gdi-info-text { min-width: 0; color: var(--muted); }
+.gdi-info-text b { color: var(--text-strong); margin-right: 6px; }
+@media (prefers-reduced-motion: reduce) { .gdi-info-dot { animation: none !important; } }
+
 /* ---- Join code card, share button (R22) ---- */
 .join-code { font-size: clamp(2rem, 11vw, 3rem); font-weight: 800; letter-spacing: 0.18em; padding-left: 0.18em; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .join-url { font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }

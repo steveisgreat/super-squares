@@ -50,7 +50,7 @@
   }
 
   // opts: { getGame(): game, setGame(game): void, patch(id, op)?, onError(err)?, onDrawn(game)?,
-  // quarters?, readOnly? }. setGame is called with the freshest copy after every
+  // quarters?, readOnly?, numbers? }. setGame is called with the freshest copy after every
   // optimistic step and every server answer. `patch` replaces the API call; `onError` returning
   // true means it dealt with the error; `onDrawn` runs after this screen drew the final's winner.
   // `liveNote: false` leaves the live strip to the screen. `quarters: false`
@@ -214,7 +214,8 @@
       h.innerHTML = teamBadge(g, side === 'a' ? 'A' : 'B', { logoSize: 18, cls: 'team-badge-sm' });
       col.appendChild(h);
       const num = cur[side] === null ? '–' : String(cur[side]);
-      if (scoring && !finished) {
+      // numbers: false leaves the score to the screen's header (an upright iPad's Game Day).
+      if (opts.numbers === false) { /* no number here */ } else if (scoring && !finished) {
         const b = textEl('button', 'sp-num', num);
         b.type = 'button';
         b.setAttribute('data-spkey', `num-${side}`);
@@ -468,7 +469,7 @@
       }
       root.hidden = false;
       const finished = g.status === 'finished';
-      const line = said || (scoring && !finished ? 'Tap what happened. Tap a score to type it.' : '');
+      const line = said || (scoring && !finished ? (opts.numbers === false ? 'Tap what happened. Tap the score at the top to type it.' : 'Tap what happened. Tap a score to type it.') : '');
       if (status.textContent !== line) status.textContent = line; // said once, not on every poll
       undoBtn.disabled = !undoable(g);
       undoBtn.setAttribute('aria-label', undoStack.length ? 'Undo: ' + undoStack[undoStack.length - 1].what
@@ -497,6 +498,7 @@
       }
 
       teams.innerHTML = '';
+      teams.hidden = opts.numbers === false && (!scoring || finished); // only team names would be left
       teams.append(teamColumn(g, 'a', cur, scoring, finished), teamColumn(g, 'b', cur, scoring, finished));
 
       actions.innerHTML = '';
@@ -562,7 +564,7 @@
     }
 
     draw();
-    return { el: root, update: draw, busy: () => pending > 0 || drawing, clearUndo, fix: openFix, drawWinner };
+    return { el: root, update: draw, busy: () => pending > 0 || drawing, clearUndo, fix: openFix, drawWinner, type: (side) => { if (canScore(game()) && game().status !== 'finished') openType(side); } };
   }
 
   SBS.scorePanel = { create, liveStrip };
