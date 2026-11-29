@@ -224,6 +224,16 @@
     // A tablet gets the phone's bar (matchup centered, no description, one menu) but keeps the
     // wide layout below it and Party View's TV board.
     const tablet = SBS.ui.isTablet();
+    // An upright tablet (under 1024 px) gets the phone's layout below the bar, scaled up (.gd-big).
+    // Turning it sideways draws the screen again in the wide layout, and back.
+    const tabletUpright = tablet && !window.matchMedia('(min-width: 1024px)').matches;
+    const phoneLayout = phone || tabletUpright;
+    if (tablet) {
+      const turnQuery = window.matchMedia('(min-width: 1024px)');
+      const turned = () => { if (turnQuery.matches === tabletUpright) reopen(); };
+      if (turnQuery.addEventListener) turnQuery.addEventListener('change', turned); else turnQuery.addListener(turned);
+      SBS.onLeaveScreen(() => { if (turnQuery.removeEventListener) turnQuery.removeEventListener('change', turned); else turnQuery.removeListener(turned); });
+    }
     const menuBar = phone || tablet;
     if (menuBar) bar.classList.add('gd-topbar-phone');
     if (tablet) bar.classList.add('gd-topbar-tablet');
@@ -318,7 +328,7 @@
       nav.append(editBtn, partyBtn, connectBtn);
     }
     app.appendChild(bar);
-    const main = el('div', 'main' + (phone ? ' gd-phone' : ''));
+    const main = el('div', 'main' + (phoneLayout ? ' gd-phone' : '') + (tabletUpright ? ' gd-big' : ''));
     app.appendChild(main);
 
     const computed = computeGame(game);
@@ -403,8 +413,8 @@
     const liveStrip = SBS.scorePanel.liveStrip();
     const updateLiveStrip = () => liveStrip.update(game);
     updateLiveStrip();
-    if (phone) main.appendChild(liveStrip.el);
-    const tabBar = phone ? el('div', 'gd-tabs') : null;
+    if (phoneLayout) main.appendChild(liveStrip.el);
+    const tabBar = phoneLayout ? el('div', 'gd-tabs') : null;
     if (tabBar) { tabBar.setAttribute('role', 'tablist'); tabBar.setAttribute('aria-label', 'Game Day'); main.appendChild(tabBar); }
     main.appendChild(layout);
 
@@ -463,7 +473,7 @@
     // grid is too small to read who is winning or close. A wide screen gets it too once the grid
     // is locked: who is winning now and who is one score away, with what they need.
     const gridLocked = game.status === 'started' || game.status === 'finished';
-    const livePane = phone || gridLocked ? el('div', 'player-pane gd-live') : null;
+    const livePane = phoneLayout || gridLocked ? el('div', 'player-pane gd-live') : null;
     function drawLive() {
       if (livePane) livePane.replaceChildren(...SBS.playerHome.liveCards(game, null));
     }
@@ -478,7 +488,7 @@
     players.draw();
     // The Unpaid tile opens the Players tab (set once the tabs exist).
     let showPlayers = () => {};
-    if (phone) {
+    if (phoneLayout) {
       layout.appendChild(livePane);
       drawLive();
       const playersCard = players.el;
@@ -761,7 +771,7 @@
       }
     }
 
-    if (!phone) {
+    if (!phoneLayout) {
       players.el.classList.remove('card'); // it sits inside the wide panel
 
       // ---- Wide Game Day (R35): a tabbed panel on the left, the grid on the right ----

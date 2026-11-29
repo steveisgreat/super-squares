@@ -2437,6 +2437,8 @@ button.gd-tab[aria-selected="true"] { color: var(--accent); border-bottom-color:
 .gd-live-strip { margin: 0 0 12px; }
 .gd-live-strip[hidden], .gd-phone .pick-layout > [hidden] { display: none; }
 .gd-phone .pick-layout { display: block; }
+/* An upright tablet uses the phone layout, scaled up so it fills the screen like a big phone. */
+.main.gd-phone.gd-big { zoom: 1.3; }
 .gd-phone .card { padding: 10px; }
 /* The 10x10 grid and its axis numbers fit a 360 px viewport: no minimum cell width. */
 .gd-phone .board-table { grid-template-columns: repeat(11, minmax(0, 1fr)); }
