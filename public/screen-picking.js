@@ -252,10 +252,9 @@
       tabBar.appendChild(t);
     });
     function labelTabs() {
-      const n = new Set(game.squares.filter(Boolean).map(sq => sq.name)).size;
       tabs.add.btn.textContent = tabbed ? 'Squares' : 'Add squares';
       tabs.grid.btn.textContent = 'Board';
-      tabs.players.btn.textContent = n ? `Players (${n})` : 'Players';
+      tabs.players.btn.textContent = 'Players';
     }
     function selectTab(k) {
       view.tab = k;
