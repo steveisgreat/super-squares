@@ -852,13 +852,29 @@
     const pickingOn = () => guestPickingOn(game);
     const locked = () => game.status === 'started' || game.status === 'finished';
 
-    // The tab bar: Home, Players, then Picks or Live, then a helper's Score.
+    // The tab bar: Home, Players, Picks while picking is open, Live (always: before the lock it says
+    // what it will show), then a helper's Score.
     function tabs() {
       const list = [['home', 'Home', HOME_ICON], ['players', 'Players', PLAYERS_ICON]];
-      if (locked()) list.push(['live', 'Live', LIVE_ICON]);
-      else if (pickingOn()) list.push(['picks', 'Picks', PICKS_ICON]);
+      if (!locked() && pickingOn()) list.push(['picks', 'Picks', PICKS_ICON]);
+      list.push(['live', 'Live', LIVE_ICON]);
       if (parts.helper.can('canScore')) list.push(['score', 'Score', SCORE_ICON]);
       return list;
+    }
+
+    // The Live tab before the lock: what it will show once the numbers are drawn and play starts.
+    function liveSoon() {
+      const card = el('div', 'card player-card live-soon');
+      card.innerHTML = `
+        <h3>Live starts with the game</h3>
+        <p>Once the host locks the board and the numbers are drawn, this tab follows the game as it happens:</p>
+        <ul>
+          <li>Who is winning right now, and what they'd win if the quarter ended now</li>
+          <li>Which squares the next score could pay</li>
+          <li>The score and winner of each quarter</li>
+        </ul>
+        <p class="live-soon-note">${pickingOn() ? 'Until then, pick your squares and check back at kickoff.' : 'Check back at kickoff.'}</p>`;
+      return card;
     }
 
     function show(next) {
@@ -981,7 +997,7 @@
       if (welcome) helper.drawWelcome(); else drawNav();
       home.update();
       if (panel && pickingOn()) panel.render();
-      livePane.replaceChildren(...(locked() ? SBS.playerHome.liveCards(game, me()) : []));
+      livePane.replaceChildren(...(locked() ? SBS.playerHome.liveCards(game, me()) : [liveSoon()]));
       parts.wins.el.hidden = welcome;
       if (!welcome) parts.wins.update(game, me(), tab, !stale);
       keepCopy();
