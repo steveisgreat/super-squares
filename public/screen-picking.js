@@ -309,16 +309,18 @@
     const nameInput = formWrap.querySelector('#p-name');
     const countInput = formWrap.querySelector('#p-count');
     const paidInput = formWrap.querySelector('#p-paid');
-    // What the squares typed in come to, so the host can say it as the player pays.
+    // What the squares typed in come to, so the host can say it as the player pays. Always shown,
+    // "0 squares × $10 · $0" before a number is typed, so the form never shifts when it appears.
     const totalRow = formWrap.querySelector('.pick-total');
     function drawTotal() {
-      const n = Number(countInput.value);
+      const raw = Number(countInput.value);
+      const n = Number.isInteger(raw) && raw > 0 ? raw : 0;
       const price = parseFloat(game.squarePrice) || 0;
-      const show = Number.isInteger(n) && n > 0 && price > 0;
       // The math under the words, so the host can check it: "5 squares × $10".
       const math = `${n} square${n === 1 ? '' : 's'} &times; ${escapeHtml(money(price))}`;
-      totalRow.innerHTML = show ? `<span>${paidInput.checked ? 'Total paid' : 'Total owed'}<span class="pick-math">${math}</span></span><strong>${money(n * price)}</strong>` : '';
+      totalRow.innerHTML = `<span>${paidInput.checked ? 'Total paid' : 'Total owed'}<span class="pick-math">${math}</span></span><strong>${money(n * price)}</strong>`;
     }
+    drawTotal();
     countInput.addEventListener('input', () => { drawTotal(); clearErr(); });
     nameInput.addEventListener('input', () => { clearErr(); addedNote.textContent = ''; });
     paidInput.addEventListener('change', drawTotal);
