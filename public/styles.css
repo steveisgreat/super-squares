@@ -26,6 +26,8 @@
   /* Radius scale. --radius is the everyday alias. */
   --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-xl: 20px; --r-pill: 999px;
   --radius: var(--r-sm);
+  /* Unpaid squares (ring, $ tag, legend): crimson in every theme, apart from the error red. */
+  --unpaid: #d6303f;
   /* Font-size scale. Fluid TV and Party View sizes stay as clamp(). */
   --fs-3xs: 0.6rem; --fs-2xs: 0.7rem; --fs-xs: 0.8rem; --fs-sm: 0.875rem; --fs-md: 1rem;
   --fs-lg: 1.15rem; --fs-xl: 1.3rem; --fs-2xl: 1.6rem; --fs-3xl: 2.1rem; --fs-4xl: 2.6rem;
@@ -1092,12 +1094,12 @@ body.tv-fullscreen .tv-header .live-score-bar { font-size: var(--fs-2xl); }
 /* Unpaid squares: a dashed ring in the theme's red plus a small $ tag, so they differ
    from a winner by shape as well as color. Won and not paid: the red stays at the edge
    and the yellow frame steps inside it. */
-.cell.is-unpaid { outline: 2px dashed var(--danger); outline-offset: -2px; }
+.cell.is-unpaid { outline: 2px dashed var(--unpaid); outline-offset: -2px; }
 .cell.is-unpaid::before {
   content: '$'; content: '$' / '';
   position: absolute; left: 3px; bottom: 3px;
   padding: 2px 4px; border-radius: var(--r-xs);
-  background: var(--danger); color: #fff;
+  background: var(--unpaid); color: #fff;
   font-size: var(--fs-3xs); font-weight: 800; line-height: 1;
   pointer-events: none;
 }
@@ -1172,7 +1174,7 @@ body.tv-fullscreen .tv-header .live-score-bar { font-size: var(--fs-2xl); }
   height: 14px;
   border-radius: var(--r-xs);
   background: var(--panel2);
-  border: 2px dashed var(--danger);
+  border: 2px dashed var(--unpaid);
   box-sizing: border-box;
 }
 /* The full board's key (SBS.board.legend): one entry per mark, wrapping on narrow screens. */
@@ -3470,7 +3472,7 @@ label.theme-card.is-chosen .theme-check { display: inline-flex; }
 .glass-board .teamB-label .team-logo { --logo-size: var(--g-logo) !important; padding: 3px; }
 .glass-board .teamB-label, .glass-board .teamA-label { border-radius: var(--r-sm); }
 /* Host screens show the shared dashed red ring on a square not paid for (the legend's swatch matches). */
-.glass-board .legend-chip { background: transparent; box-shadow: none; border: 2px dashed var(--danger); width: 12px; height: 12px; border-radius: var(--r-xs); box-sizing: border-box; }
+.glass-board .legend-chip { background: transparent; box-shadow: none; border: 2px dashed var(--unpaid); width: 12px; height: 12px; border-radius: var(--r-xs); box-sizing: border-box; }
 /* Picking: the hover plus sign, the pick color and the check keep working on the glass squares. */
 .glass-board .cell.empty-pick:hover { box-shadow: inset 0 0 0 2px var(--pick-color, var(--accent)); }
 .glass-board .cell.selected, .glass-board .cell.empty-pick.selected:hover { background: var(--pick-color, var(--accent)); box-shadow: none; }
@@ -3653,7 +3655,7 @@ button.gd-pay.is-paid { background: var(--good-soft); color: var(--good); border
 .gd-phone .cell.filled.is-unpaid.winner { box-shadow: inset 0 0 0 3px var(--fill, var(--panel2)), inset 0 0 0 5px var(--q-win); }
 .gd-phone .cell .name-txt { padding-top: 0; font-size: var(--fs-3xs); line-height: 1.1; font-weight: 600; }
 .gd-phone .cell.winner .name-txt, .gd-phone .cell.pushed .name-txt { padding-top: 8px; }
-.gd-phone .legend-chip { background: transparent; box-shadow: none; border: 2px dashed var(--danger); box-sizing: border-box; }
+.gd-phone .legend-chip { background: transparent; box-shadow: none; border: 2px dashed var(--unpaid); box-sizing: border-box; }
 /* Game Day's team bars are solid, as on the picking board. */
 .gd-phone .board-grid-outer { gap: 2px; }
 .gd-phone .board-scroll { overflow: visible; padding-bottom: 0; }

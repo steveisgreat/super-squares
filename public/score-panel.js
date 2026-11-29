@@ -96,7 +96,7 @@
     if (!state) return;
     const copy = {
       active: { word: 'Active', sub: 'Scoring is updating automatically' },
-      down: { word: 'Offline', sub: 'Enter the score until the feed comes back. It takes over again on its own.' },
+      down: { word: 'Offline', sub: 'Enter the score manually until the feed comes back. It takes over again on its own.' },
     }[state];
     node.classList.add('sp-note', 'sp-live', 'is-' + state);
     const text = el('div', 'sp-live-text');
