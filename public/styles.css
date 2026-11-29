@@ -3750,27 +3750,39 @@ button.gd-pay.is-paid { background: var(--good-soft); color: var(--good); border
    was hidden, and the dark line color then shows as wide bands between rows. */
 .gd-big .board-table { aspect-ratio: 1; grid-template-rows: repeat(11, minmax(0, 1fr)); }
 .gd-big .board-table .cell { aspect-ratio: auto; min-height: 0; height: auto; }
-/* A square one score away: a 2 px inward pulse in soft blue, the width of the other frames. */
+/* The grid's markers keep one color in every theme, so they mean the same thing whatever the
+   scheme: yellow won a quarter (--q-win), red dashes not paid (--unpaid below), green glow winning
+   now, blue corner brackets one score away. */
+.gd-big, .board-legend { --gdi-now-rgb: 46, 204, 113; --gdi-near: rgb(141, 189, 232); }
+/* A square one score away: blue corner brackets, still (only the winning square moves). */
 .gd-big .cell.live-near { overflow: hidden; }
-.gd-big .cell.live-near::after { border-radius: 0; animation: gdi-near-in 2.6s ease-in-out infinite; }
-.gd-big .cell.live-dim::after { animation: gdi-near-in 3.6s ease-in-out infinite; opacity: 0.55; }
-.board-legend .legend-chip.is-near { border: 2px solid rgb(141, 189, 232); background: transparent; }
-@keyframes gdi-near-in {
-  0%, 100% { box-shadow: inset 0 0 0 2px rgba(141, 189, 232, 0.75); }
-  50% { box-shadow: inset 0 0 0 2px rgba(141, 189, 232, 0.75), inset 0 0 8px 3px rgba(141, 189, 232, 0.4); }
+.gd-big .cell.live-near::after, .board-legend .legend-chip.is-near::after {
+  content: ''; position: absolute; inset: 2px; border-radius: 0; animation: none; box-shadow: none; pointer-events: none;
+  --b: var(--gdi-near); --l: 9px; --w: 2px;
+  background:
+    linear-gradient(var(--b), var(--b)) top left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--b), var(--b)) top left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--b), var(--b)) top right / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--b), var(--b)) bottom right / var(--w) var(--l) no-repeat;
 }
-@media (prefers-reduced-motion: reduce) { .gd-big .cell.live-near::after { animation: none; box-shadow: inset 0 0 0 2px rgba(141, 189, 232, 0.75); } }
+.gd-big .cell.live-dim::after { opacity: 0.5; }
+.board-legend .legend-chip.is-near { position: relative; border: 0; background: transparent; }
+.board-legend .legend-chip.is-near::after { inset: 0; --l: 5px; }
 .gd-big .board-legend { justify-content: center; }
-/* The square winning now: its frame glows and pulses inward; the name stays still. */
+/* The square winning now: a green frame that glows and pulses inward; the name stays still. */
 .gd-big .cell.live-winner { overflow: hidden; }
 .gd-big .cell.live-winner::after { border-radius: 0; animation: gdi-win-in 1.8s ease-in-out infinite; }
 .gd-big .cell.live-winner .name-txt { animation: none; font-weight: 800; }
-.board-legend .legend-chip.is-live { border: 2px solid var(--accent); background: transparent; animation: gdi-win-in 1.8s ease-in-out infinite; }
+.board-legend .legend-chip.is-live { border: 2px solid rgb(var(--gdi-now-rgb)); background: transparent; animation: gdi-win-in 1.8s ease-in-out infinite; }
 @keyframes gdi-win-in {
-  0%, 100% { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 3px 2px rgba(var(--accent-rgb), 0.35); }
-  50% { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 9px 5px rgba(var(--accent-rgb), 0.7); }
+  0%, 100% { box-shadow: inset 0 0 0 2px rgb(var(--gdi-now-rgb)), inset 0 0 3px 2px rgba(var(--gdi-now-rgb), 0.35); }
+  50% { box-shadow: inset 0 0 0 2px rgb(var(--gdi-now-rgb)), inset 0 0 9px 5px rgba(var(--gdi-now-rgb), 0.7); }
 }
-@media (prefers-reduced-motion: reduce) { .gd-big .cell.live-winner::after, .board-legend .legend-chip.is-live { animation: none; box-shadow: inset 0 0 0 2px var(--accent); } }
+@media (prefers-reduced-motion: reduce) { .gd-big .cell.live-winner::after, .board-legend .legend-chip.is-live { animation: none; box-shadow: inset 0 0 0 2px rgb(var(--gdi-now-rgb)); } }
 .pick-fill.is-tabbed .cell, .pick-fill.is-tabbed .cell.empty-pick[role=button], .gd-phone .cell { background: var(--panel2); border-radius: 0; box-shadow: none; }
 .pick-fill.is-tabbed .cell.head, .gd-phone .cell.head { background: var(--panel3); color: var(--text); text-shadow: none; }
 .pick-fill.is-tabbed .cell.head.corner, .gd-phone .cell.head.corner { background: var(--panel); }
@@ -4135,8 +4147,14 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
   text-shadow: 0 1px 2px rgb(0 0 0 / 55%);
 }
 /* A won quarter is a gold Q tag in the top right corner; the name stays centered. */
-.gd-big .cell .badges { top: 2px; right: 2px; }
-.gd-big .cell .badge { font-size: 0.5rem; padding: 0 3px; line-height: 1.35; }
+/* Up to four tags (Q1, Q2, Q3, Final) fit in one row across the top of the square. */
+.gd-big .cell .badges { top: 2px; left: 1px; right: 1px; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: 1px; }
+.gd-big .cell .badge { flex: none; display: inline-flex; align-items: center; height: 8px; font-size: 0.42rem; padding: 0 1px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+.gd-big .cell .badge svg { width: 6px; height: 6px; vertical-align: -0.5px; }
+/* All four tags: a step smaller, so the row still fits the square. */
+.gd-big .cell .badges:has(.badge:nth-child(4)) { gap: 0.5px; }
+.gd-big .cell .badges:has(.badge:nth-child(4)) .badge { font-size: 0.34rem; padding: 0 0.5px; }
+.gd-big .cell .badges:has(.badge:nth-child(4)) .badge svg { width: 5px; height: 5px; }
 .gd-big .cell.winner .name-txt { padding-top: 0; }
 /* A push: "Q2 PUSH" written in the square, in the theme's accent. */
 .gd-big .cell.pushed { flex-wrap: wrap; align-content: center; gap: 0 3px; background: color-mix(in srgb, var(--accent) 8%, color-mix(in srgb, var(--panel) 55%, #000)); }
