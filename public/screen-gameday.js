@@ -294,7 +294,7 @@
     const connectBtn = SBS.deviceChooser.button(game);
     if (menuBar) {
       // A phone or tablet keeps the bar to Home, the matchup (centered) and one menu: Connect, Party
-      // View, Edit game; a tablet adds the join link and, while the board is on a TV, Stop. Each item
+      // View, Edit game, after the join link; a tablet adds Stop while the board is on a TV. Each item
       // does what its wide-screen button does; Edit hands focus back to the menu.
       const menuBtn = el('button', 'gd-bar-btn gd-icon-only gd-menu', MENU_ICON);
       menuBtn.type = 'button';
@@ -302,12 +302,12 @@
       menuBtn.setAttribute('aria-haspopup', 'dialog');
       menuBtn.setAttribute('aria-expanded', 'false');
       const icon = (b) => b.querySelector('svg').outerHTML;
-      const joinNote = tablet ? SBS.ui.menuNote(bar) : null;
+      const joinNote = SBS.ui.menuNote(bar);
       menuBtn.addEventListener('click', () => SBS.showMenu(menuBtn, {
         label: 'Game Day menu',
         dropdown: true,
         items: [
-          ...(tablet && game.joinCode ? [{ label: `Join code ${game.joinCode}`, sub: 'Copy the join link', icon: SBS.ui.COPY_ICON, onSelect: () => SBS.playerView.copyJoinLink(game, joinNote) }] : []),
+          ...(game.joinCode ? [{ label: `Join code ${game.joinCode}`, sub: 'Copy the join link', icon: SBS.ui.COPY_ICON, onSelect: () => SBS.playerView.copyJoinLink(game, joinNote) }] : []),
           { label: 'Connect', icon: icon(connectBtn), onSelect: () => SBS.deviceChooser.open(game, menuBtn) },
           { label: 'Party View', icon: icon(partyBtn), onSelect: () => partyBtn.click() },
           { label: 'Edit game', icon: icon(editBtn), onSelect: () => toggleEdit() },

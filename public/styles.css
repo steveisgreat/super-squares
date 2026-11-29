@@ -2814,7 +2814,8 @@ button.gd-onair {
   background: rgba(var(--good-rgb), 0.15); color: var(--good); border: 1px solid rgba(var(--good-rgb), 0.6);
 }
 .gd-onair-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
-.gd-topbar-phone { padding: 6px 8px; min-height: 60px; }
+.gd-topbar-phone { position: relative; padding: 6px 8px; min-height: 60px; }
+.gd-topbar-phone .menu-note { right: 8px; }
 .gd-topbar-phone .gd-match { font-size: var(--fs-md); }
 .gd-topbar-phone .gd-match .team-badge { font-size: var(--fs-sm); }
 .gd-topbar-phone button.gd-bar-btn.gd-connect { padding: 0 12px; }
