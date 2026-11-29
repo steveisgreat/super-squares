@@ -345,11 +345,20 @@
   //         to handle a conflict there); null means it dealt with the failure. `onSaved` redraws.
   function playersCard(opts) {
     const card = el('div', 'card players-card' + (opts.cls ? ' ' + opts.cls : ''));
+    // All or Owes money: anyone with an unpaid square, part-paid included. The Still owed panel
+    // above the board turns Owes money on through setFilter.
     card.innerHTML = `<div class="players-head"><h3>Players</h3><span class="players-n"></span></div>
-      <div class="money-boxes">
-        <div class="money-box"><span class="lbl">Collected</span><span class="val is-good" data-v="in"></span></div>
-        <div class="money-box"><span class="lbl">Still owed</span><span class="val" data-v="owed"></span></div>
+      <div class="pc-filter" role="group" aria-label="Show">
+        <button type="button" data-f="all">All <b data-n="all"></b></button>
+        <button type="button" data-f="owes">Owes money <b data-n="owes"></b></button>
       </div>`;
+    let filter = 'all';
+    card.querySelectorAll('.pc-filter button').forEach(b => b.addEventListener('click', () => setFilter(b.dataset.f)));
+    function setFilter(f) {
+      filter = f === 'owes' ? 'owes' : 'all';
+      sig = null;
+      draw();
+    }
     const msg = el('div', 'paste-bad');
     msg.setAttribute('role', 'status');
     card.appendChild(msg);
@@ -365,20 +374,35 @@
     // from the pill), and a rebuild puts focus back on the same person's pill.
     function draw() {
       const sums = playerSummaries(opts.getGame());
-      const next = JSON.stringify(sums.map(p => [p.name, p.count, p.paid, p.owed, p.paidCount, p.unpaidCount, p.total, p.color]));
+      const next = filter + JSON.stringify(sums.map(p => [p.name, p.count, p.paid, p.owed, p.paidCount, p.unpaidCount, p.total, p.color]));
       if (next === sig) return;
       sig = next;
-      const total = sums.reduce((t, p) => t + p.total, 0);
-      const owed = sums.reduce((t, p) => t + p.owed, 0);
-      card.querySelector('.players-n').textContent = `${sums.length} player${sums.length === 1 ? '' : 's'}`;
-      card.querySelector('[data-v="in"]').textContent = money(total - owed);
-      card.querySelector('[data-v="owed"]').textContent = money(owed);
-      card.querySelector('[data-v="owed"]').classList.toggle('is-owed', owed > 0);
+      const owing = sums.filter(p => p.unpaidCount > 0).sort((a, b) => b.owed - a.owed);
+      const owed = owing.reduce((t, p) => t + p.owed, 0);
+      const showOwing = filter === 'owes';
+      const rows = showOwing ? owing : sums;
+      card.querySelector('.players-n').textContent = showOwing
+        ? `${owing.length} of ${sums.length} shown`
+        : `${sums.length} player${sums.length === 1 ? '' : 's'}`;
+      card.querySelector('[data-n="all"]').textContent = String(sums.length);
+      card.querySelector('[data-n="owes"]').textContent = String(owing.length);
+      card.querySelectorAll('.pc-filter button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
       const act = document.activeElement;
       const focused = act && list.contains(act) ? [act.dataset.name, act.dataset.part] : null;
       list.innerHTML = '';
+      const showAll = () => {
+        const b = el('button', 'link-btn', 'Show all');
+        b.type = 'button';
+        b.addEventListener('click', () => setFilter('all'));
+        return b;
+      };
       if (!sums.length) list.appendChild(el('p', 'players-empty', opts.emptyText || 'No squares picked yet.'));
-      sums.forEach(p => {
+      else if (showOwing && !owing.length) {
+        const none = el('div', 'players-allpaid', '<b>Everyone has paid</b>Nobody owes money. ');
+        none.appendChild(showAll());
+        list.appendChild(none);
+      }
+      rows.forEach(p => {
         const st = payState(p);
         const row = el('div', 'fill-player');
         const dot = el('span', 'fill-player-dot');
@@ -397,10 +421,18 @@
           : `${p.name}: ${st === 'paid' ? 'paid. Mark unpaid' : 'unpaid. Mark paid'}`);
         pill.addEventListener('click', () => (st === 'part' ? pay(p) : toggle(p)));
         [info, pill].forEach((b, i) => { b.dataset.name = p.name; b.dataset.part = String(i); });
-        row.append(dot, info, pill);
+        row.append(dot, info);
+        // Filtered to who owes, each row says how much, so the host can work down the list.
+        if (showOwing) row.appendChild(el('span', 'fill-player-due', escapeHtml(money(p.owed))));
+        row.appendChild(pill);
         list.appendChild(row);
         if (focused && focused[0] === p.name) (focused[1] === '0' ? info : pill).focus();
       });
+      if (showOwing && owing.length) {
+        const foot = el('div', 'players-owefoot', `<span>${owing.length} player${owing.length === 1 ? ' owes' : 's owe'} <b>${escapeHtml(money(owed))}</b></span>`);
+        foot.appendChild(showAll());
+        list.appendChild(foot);
+      }
     }
 
     // Saves one guarded change. Resolves to the message to show, or null.
@@ -440,7 +472,7 @@
       });
     }
 
-    return { el: card, draw };
+    return { el: card, draw, setFilter };
   }
 
   SBS.players = {

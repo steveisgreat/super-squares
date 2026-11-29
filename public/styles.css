@@ -714,6 +714,21 @@ button.fill-player-info:hover .player-name { color: var(--accent-hi); }
 .players-head h3 { margin: 0; }
 .players-n { color: var(--muted); font-size: var(--fs-sm); }
 .players-empty { color: var(--muted); font-size: var(--fs-md); line-height: 1.45; margin: 16px 0; }
+/* All / Owes money (playersCard). Owes money wears the Still owed color. */
+.pc-filter { display: flex; gap: 3px; padding: 3px; margin-bottom: 10px; border: 1px solid var(--border-strong); border-radius: var(--r-pill); }
+.pc-filter button { flex: 1; min-height: 36px; padding: 4px 8px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--muted); font-size: var(--fs-md); font-weight: 700; }
+.pc-filter button b { display: inline-block; min-width: 22px; margin-left: 6px; padding: 0 7px; border-radius: var(--r-pill); background: rgba(255,255,255,0.12); font-size: var(--fs-xs); line-height: 20px; }
+.pc-filter button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.pc-filter button[data-f="owes"][aria-pressed="true"] { background: var(--warn); color: var(--warn-soft); }
+.pc-filter button[aria-pressed="true"] b { background: rgba(0,0,0,0.18); }
+.pc-filter button:not([aria-pressed="true"]):hover { color: var(--text); }
+.fill-player-due { flex: none; min-width: 44px; text-align: right; font-size: var(--fs-md); font-weight: 700; color: var(--warn); font-variant-numeric: tabular-nums; }
+.players-owefoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 2px 2px; color: var(--muted); font-size: var(--fs-sm); }
+.players-owefoot b { color: var(--warn); }
+.players-allpaid { padding: 28px 8px; text-align: center; color: var(--muted); font-size: var(--fs-md); }
+.players-allpaid b { display: block; margin-bottom: 4px; color: var(--good); font-size: var(--fs-lg); }
+button.link-btn { min-height: 0; padding: 2px 4px; border: 0; background: none; color: var(--accent); font-weight: 700; font-size: inherit; }
+button.link-btn:hover { text-decoration: underline; }
 .money-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
 .money-box { display: flex; flex-direction: column; padding: 8px 12px; border-radius: var(--r-md); background: var(--panel2); }
 .money-box .lbl, .board-stat .lbl { font-size: var(--fs-xs); color: var(--muted); }
@@ -3017,11 +3032,11 @@ button.grid-btn { display: none; min-height: 48px; margin-top: 8px; font-size: v
 /* A mouse needs less than a finger, so a short laptop window still shows the whole grid. */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   /* One short line per player, so 20 or more fit. */
-  .pick-fill.is-wide .fill-player { padding: 1px 0; }
-  .pick-fill.is-wide button.fill-player-info { display: flex; align-items: center; gap: 8px; min-height: 28px; }
-  .pick-fill.is-wide .fill-player-info .player-name { flex: none; font-size: var(--fs-md); }
-  .pick-fill.is-wide .fill-player-info .player-sub { flex: 1; min-width: 0; margin: 0; font-size: clamp(0.72rem, 1.1vw, 0.82rem); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pick-fill.is-wide button.paid-pill { min-height: 28px; min-width: 74px; padding: 2px 6px; font-size: var(--fs-xs); }
+  .pick-fill.is-wide .fill-player { padding: 4px 0; }
+  .pick-fill.is-wide button.fill-player-info { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .pick-fill.is-wide .fill-player-info .player-name { flex: none; font-size: var(--fs-lg); }
+  .pick-fill.is-wide .fill-player-info .player-sub { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-sm); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick-fill.is-wide button.paid-pill { min-height: 32px; min-width: 82px; padding: 2px 8px; font-size: var(--fs-sm); }
 }
 
 /* The picking screen's top bar: the same Home, matchup and Connect as Game Day, with the matchup
@@ -3539,11 +3554,11 @@ label.theme-card.is-chosen .theme-check { display: inline-flex; }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .gd-side .sp-play { min-height: 38px; }
-  .gd-side .fill-player { padding: 1px 0; }
-  .gd-side button.fill-player-info { display: flex; align-items: center; gap: 8px; min-height: 28px; }
-  .gd-side .fill-player-info .player-name { flex: none; font-size: var(--fs-md); }
-  .gd-side .fill-player-info .player-sub { flex: 1; min-width: 0; margin: 0; font-size: clamp(0.72rem, 1.1vw, 0.82rem); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gd-side button.paid-pill { min-height: 28px; min-width: 74px; padding: 2px 6px; font-size: var(--fs-xs); }
+  .gd-side .fill-player { padding: 4px 0; }
+  .gd-side button.fill-player-info { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+  .gd-side .fill-player-info .player-name { flex: none; font-size: var(--fs-lg); }
+  .gd-side .fill-player-info .player-sub { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-sm); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gd-side button.paid-pill { min-height: 32px; min-width: 82px; padding: 2px 8px; font-size: var(--fs-sm); }
 }
 /* A short laptop window: the top bar tightens, as the picking screen's does. */
 @media (min-width: 1024px) and (max-height: 800px) {

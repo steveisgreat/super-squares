@@ -663,6 +663,15 @@
     const boardHead = el('div', 'board-head');
     boardHead.innerHTML = [['sold', 'Sold'], ['open', 'Open'], ['pot', 'Pot'], ['unpaid', 'Still owed']]
       .map(([k, label]) => `<div class="board-stat is-${k}"><span class="val" data-v="${k}"></span><span class="lbl">${label}</span></div>`).join('');
+    // Still owed is a way in: it opens the Players tab showing only who owes money.
+    const owedStat = boardHead.querySelector('.board-stat.is-unpaid');
+    const openOwing = () => {
+      if (!owedStat.classList.contains('clickable')) return;
+      selectTab('players');
+      players.setFilter('owes');
+    };
+    owedStat.addEventListener('click', openOwing);
+    owedStat.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openOwing(); } });
     boardCard.append(boardHead, claimSlot);
     const boardHolder = el('div');
     boardHolder.id = 'board-holder';
@@ -683,6 +692,9 @@
       const owed = unpaidTotal(game);
       put('unpaid', money(owed));
       boardHead.querySelector('[data-v="unpaid"]').classList.toggle('is-owed', owed > 0);
+      owedStat.classList.toggle('clickable', owed > 0);
+      if (owed > 0) { owedStat.setAttribute('role', 'button'); owedStat.tabIndex = 0; owedStat.setAttribute('aria-label', `Still owed ${money(owed)}. See who owes`); owedStat.title = 'See who owes'; }
+      else { owedStat.removeAttribute('role'); owedStat.removeAttribute('tabindex'); owedStat.removeAttribute('aria-label'); owedStat.removeAttribute('title'); }
       boardFoot.querySelector('.board-hint').textContent = manualSelecting ? 'Tap more squares, or tap a picked one to undo.'
         : tapToClaim && !full ? 'Tap an open square to claim it, or a name to see who has it.' : 'Tap a name to see who has it.';
       addSec.classList.toggle('is-full', full && !manualSelecting);
