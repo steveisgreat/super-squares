@@ -56,12 +56,12 @@
     return days === 1 ? '1 day ago' : `${days} days ago`;
   }
 
-  // Labels and text hold names people typed: textContent only.
+  // Labels and text hold names people typed: textContent only. Collapsed until the host opens it.
   function recentChanges(game) {
-    const root = el('section', 'helpers-changes');
+    const root = el('details', 'helpers-changes');
     const note = textEl('p', 'helpers-text', 'Loading…');
     const list = el('ul', '');
-    root.append(textEl('h4', '', 'Recent changes'), note, list);
+    root.append(textEl('summary', '', 'Recent changes'), note, list);
     let asked = 0;
     async function load() {
       const mine = ++asked;

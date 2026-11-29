@@ -113,7 +113,9 @@ function applyLive(game, live, quarterScoreAt) {
   let changed = false;
   const prev = game.liveScore;
   if (!prev || prev.a !== live.a || prev.b !== live.b || prev.period !== live.period
-    || prev.clock !== live.clock || prev.state !== live.state) {
+    || prev.clock !== live.clock || prev.state !== live.state
+    || prev.possession !== live.possession || prev.ownYard !== live.ownYard
+    || prev.tryPending !== live.tryPending) {
     game.liveScore = live;
     changed = true;
   }
@@ -194,6 +196,10 @@ function applySimulatedData(game) {
     state: state.state, completed: state.completed,
     updatedAt: new Date().toISOString(), simulation: true
   };
+  // The simulated possession and pending try (decision 030), as ESPN gives a Live board.
+  if (state.possession) live.possession = state.possession;
+  if (typeof state.ownYard === 'number') live.ownYard = state.ownYard;
+  if (state.tryPending) live.tryPending = state.tryPending;
 
   return applyLive(game, live, (n) => ({
     a: GameLogic.simCumulativeThroughQuarter(plan, 'a', n),

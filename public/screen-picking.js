@@ -20,6 +20,20 @@
 
   const NAME_RACE = 'Someone just picked under that name. Check the list and try again.';
 
+  // A name field: each word starts with a capital as the host types ("ann lee" becomes "Ann Lee");
+  // the rest is left as typed, so "McKay" stays. autocapitalize does the same on an iPad keyboard.
+  function capitalizeWords(input) {
+    input.setAttribute('autocapitalize', 'words');
+    input.addEventListener('input', () => {
+      const v = input.value;
+      const up = v.replace(/(^|\s)(\p{Ll})/gu, (m, sp, ch) => sp + ch.toUpperCase());
+      if (up === v) return;
+      const at = input.selectionStart;
+      input.value = up;
+      input.setSelectionRange(at, at);
+    });
+  }
+
   function renderPicking(game) {
     const app = SBS.appEl;
     applyTeamColors(game);
@@ -319,6 +333,7 @@
     }
     drawTotal();
     countInput.addEventListener('input', () => { drawTotal(); clearErr(); });
+    capitalizeWords(nameInput);
     nameInput.addEventListener('input', () => { clearErr(); addedNote.textContent = ''; });
     paidInput.addEventListener('change', drawTotal);
     // The name and the number of squares, both required, or null with the reason shown.
@@ -627,6 +642,7 @@
         giveWrap.querySelector('input').focus();
       });
       const input = giveWrap.querySelector('input');
+      capitalizeWords(input);
       input.addEventListener('keydown', e => { if (e.key === 'Enter') goBtn.click(); });
       goBtn.addEventListener('click', async () => {
         err.classList.add('hidden');

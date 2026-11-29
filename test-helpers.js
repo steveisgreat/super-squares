@@ -562,7 +562,8 @@ async function accountsRoutes() {
     const r = await squares(h.cookie, PAY);
     eq([r.statusCode, r.json.game.liveScore.a, t.db.games[GAME_A].doc.liveScore.b], [200, 7, 3], r.body.slice(0, 100));
     // A score merged on read (here a simulation) is in the answer too, and the mark is stored.
-    const plan = { startedAt: new Date(Date.now() - 5000).toISOString(), events: [{ team: 'a', atMs: 1, points: 7 }] };
+    // 20 s in: past the simulated try window (decision 030), so the touchdown's 7 has counted.
+    const plan = { startedAt: new Date(Date.now() - 20000).toISOString(), events: [{ team: 'a', atMs: 1, points: 7 }] };
     Object.assign(t.db.games[GAME_A].doc, { scoring: 'simulation', simulation: true, simPlan: plan, liveScore: null, players: { Ann: { paid: false } } });
     const sim = await squares(h.cookie, PAY);
     eq([sim.statusCode, sim.json.game.liveScore.a, t.db.games[GAME_A].doc.players.Ann.paid], [200, 7, true], sim.body.slice(0, 100));

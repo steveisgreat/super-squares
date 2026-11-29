@@ -349,7 +349,8 @@
         players: game.players,
         cellLabels: computed.cellLabels,
         win: liveHighlight ? liveHighlight.winnerKey : null,
-        near: liveHighlight ? Array.from(liveHighlight.nearKeys).sort() : null
+        near: liveHighlight ? Array.from(liveHighlight.nearKeys).sort() : null,
+        dim: liveHighlight ? Array.from(liveHighlight.dimKeys || []).sort() : null
       });
       if (sig !== lastBoardSignature) {
         lastBoardSignature = sig;

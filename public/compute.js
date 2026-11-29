@@ -181,18 +181,21 @@
     return { pot, results: out, cellLabels, unallocated: carry };
   }
 
-  // Deltas covering every realistic next scoring play, per league.
+  // Deltas covering every realistic next scoring play, per league, likeliest first (the
+  // Live tab lists near squares in this order).
   // NFL: safety (2), field goal (3), touchdown without the kick (6), touchdown
   // with the kick (7). When going for two is the usual call (goesForTwo), a
   // touchdown plus the two-point try (8) takes the place of 7.
   // NBA: free throw (1), field goal (2), three (3).
   // Other: the sport is unknown, so no near squares, only the current winner.
-  const NEAR_SCORE_DELTAS = { nfl: [2, 3, 6, 7], nba: [1, 2, 3], other: [] };
+  const NEAR_SCORE_DELTAS = { nfl: [7, 3, 6, 2], nba: [2, 1, 3], other: [] };
 
   // The classic two-point chart: after a touchdown, a team trailing by 2, 5, 9 or 12, or
   // leading by 1 or 5, goes for two. Teams follow it mostly late, so it counts only from the
   // 4th quarter on (period 5+ is overtime); an unknown quarter counts as early.
   const GO_FOR_TWO_MARGINS = [-2, -5, -9, -12, 1, 5];
+  // An offense this close to its own goal line (or closer) can give up a safety.
+  const SAFETY_YARDS = 5;
   function goesForTwo(period, marginAfterTouchdown) {
     return typeof period === 'number' && period >= 4 && GO_FOR_TWO_MARGINS.includes(marginAfterTouchdown);
   }
@@ -206,7 +209,11 @@
   // NFL, when the ESPN feed says more (liveScore.tryPending / .possession, 'a' or 'b'):
   //   a touchdown whose try is still to come: only that team's +1 square, or its +2
   //     square instead when the chart says go for two;
-  //   a team with the ball: its squares are near, the other team's are dimKeys (shown dimmer).
+  //   a team with the ball: its field goal and touchdown squares (+7, +3, +6) are near; the other
+  //     team's touchdown and safety squares (+7, +6, +2: a turnover returned, a safety) are dimKeys
+  //     (shown dimmer), except the safety square is near when the offense is inside its own
+  //     5-yard line (liveScore.ownYard <= SAFETY_YARDS). Neither side's impossible plays show:
+  //     the offense cannot score 2 on a drive, the defense cannot kick a field goal.
   // Otherwise both teams' squares are near.
   function computeLiveHighlight(game) {
     const live = game.liveScore;
@@ -221,6 +228,9 @@
     const winnerKey = `${liveRow}-${liveCol}`;
     const nearKeys = new Set();
     const dimKeys = new Set();
+    // What lands on each near or dimmed square: key -> [{ side: 'a' | 'b', points, play }], so the
+    // Live tab can say who to root for and for what. play is a code (playName words it).
+    const reasons = new Map();
     const nfl = game.league === 'nfl';
     const score = { a: live.a, b: live.b };
     const other = side => (side === 'a' ? 'b' : 'a');
@@ -233,10 +243,17 @@
       const col = findCol(game, lastDigit(live.b + delta));
       return col >= 0 ? `${liveRow}-${col}` : null;
     };
-    const add = (set, side, deltas) => deltas.forEach(d => {
+    const add = (set, side, deltas, playOf) => deltas.forEach(d => {
       const key = keyFor(side, d);
-      if (key && key !== winnerKey) set.add(key);
+      if (!key || key === winnerKey) return;
+      set.add(key);
+      const list = reasons.get(key) || [];
+      if (!list.some(r => r.side === side && r.points === d)) list.push({ side, points: d, play: (playOf || scorePlay)(d) });
+      reasons.set(key, list);
     });
+    const scorePlay = d => (nfl
+      ? ({ 2: 'safety', 3: 'fieldGoal', 6: 'touchdownNoKick', 7: 'touchdown', 8: 'touchdownTwo' })[d]
+      : game.league === 'nba' ? ({ 1: 'freeThrow', 2: 'basket', 3: 'three' })[d] : null) || null;
     const deltasFor = side => {
       const base = NEAR_SCORE_DELTAS[game.league] || NEAR_SCORE_DELTAS.other;
       return nfl && goesForTwo(live.period, score[side] + 6 - score[other(side)]) ? base.map(d => (d === 7 ? 8 : d)) : base;
@@ -246,17 +263,23 @@
     const ball = nfl && (live.possession === 'a' || live.possession === 'b') ? live.possession : null;
     if (pending) {
       // The touchdown's 6 is already in the score.
-      add(nearKeys, pending, goesForTwo(live.period, score[pending] - score[other(pending)]) ? [2] : [1]);
+      add(nearKeys, pending, goesForTwo(live.period, score[pending] - score[other(pending)]) ? [2] : [1],
+        d => (d === 2 ? 'twoPointTry' : 'extraPoint'));
     } else if (ball) {
-      add(nearKeys, ball, deltasFor(ball));
-      add(dimKeys, other(ball), deltasFor(other(ball)));
+      const def = other(ball);
+      const backedUp = typeof live.ownYard === 'number' && live.ownYard <= SAFETY_YARDS;
+      add(nearKeys, ball, deltasFor(ball).filter(d => d !== 2));
+      if (backedUp) add(nearKeys, def, [2]);
+      add(dimKeys, def, deltasFor(def).filter(d => d !== 3 && !(backedUp && d === 2)));
       nearKeys.forEach(k => dimKeys.delete(k));
     } else {
       add(nearKeys, 'a', deltasFor('a'));
       add(nearKeys, 'b', deltasFor('b'));
     }
 
-    return { winnerKey, nearKeys, dimKeys };
+    // A square both near and dimmed stays near, with only its near reasons.
+    dimKeys.forEach(k => { if (nearKeys.has(k)) dimKeys.delete(k); });
+    return { winnerKey, nearKeys, dimKeys, reasons };
   }
 
   // A pushed quarter never actually pays anyone — its whole amount rolls
@@ -670,6 +693,58 @@
     return simEventsThrough(plan, team, quarterNum * quarterMs);
   }
 
+  // What ESPN's `situation` block gives a Live board (decision 030), derived from the plan
+  // and the clock so it needs nothing stored:
+  //   - a touchdown (6, 7 or 8 points; 6 is a failed try) shows as 6 first, with the try
+  //     pending, for SIM_TRY_MS (never past the end of its quarter), then the try counts;
+  //   - for SIM_KICKOFF_MS after any score nobody has the ball (ESPN sends no possession
+  //     between a score and the kickoff);
+  //   - otherwise drives alternate every SIM_DRIVE_MS: counted back from each score, the team
+  //     that scores it has the ball on the last drive; after the last score, the other team
+  //     gets the kickoff and drives alternate from there;
+  //   - field position (ownYard, yards from the offense's own goal line): each drive starts at
+  //     a spot drawn from its end time (2 to 34, so some start inside the 5) and moves steadily,
+  //     to the end zone on a touchdown drive, to about the 30 on a field-goal drive, and about
+  //     35 yards on a drive that ends without points.
+  const SIM_TRY_MS = 8000;
+  const SIM_KICKOFF_MS = 4000;
+  const SIM_DRIVE_MS = 30000;
+  // Where a drive starts (2-34 yards from the offense's own goal), fixed by when it ends.
+  const simDriveStart = endMs => 2 + (Math.floor(endMs / 1000) * 37) % 33;
+  const simYard = (start, toward, progress) => Math.round(start + (toward - start) * Math.min(1, Math.max(0, progress)));
+
+  function simSituation(plan, ms) {
+    const quarterMs = plan.quarterMs || SIM_QUARTER_MS;
+    const events = plan.events;
+    const other = t => (t === 'a' ? 'b' : 'a');
+    // When a score is complete: a touchdown's try counts SIM_TRY_MS later, within its quarter.
+    const doneAt = e => (e.points >= 6 ? Math.min(e.atMs + SIM_TRY_MS, (Math.floor(e.atMs / quarterMs) + 1) * quarterMs) : e.atMs);
+    // A touchdown whose try has not counted yet: its extra points are held back from the score.
+    for (const e of events) {
+      if (e.points < 6 || e.atMs > ms) continue;
+      if (ms < doneAt(e)) return { possession: null, tryPending: e.team, heldBack: { team: e.team, points: e.points - 6 } };
+    }
+    const past = events.filter(e => e.atMs <= ms);
+    const last = past[past.length - 1];
+    const lastScoreAt = last ? doneAt(last) : null;
+    if (last && ms - lastScoreAt < SIM_KICKOFF_MS) return { possession: null, tryPending: null, heldBack: null };
+    const next = events.find(e => e.atMs > ms);
+    if (next) {
+      const drivesBack = Math.floor((next.atMs - ms) / SIM_DRIVE_MS);
+      const driveEnd = next.atMs - drivesBack * SIM_DRIVE_MS;
+      const start = simDriveStart(driveEnd);
+      const progress = 1 - (driveEnd - ms) / SIM_DRIVE_MS;
+      const toward = drivesBack > 0 ? start + 35 : next.points >= 6 ? 100 : 70;
+      return { possession: drivesBack % 2 === 0 ? next.team : other(next.team), ownYard: simYard(start, toward, progress), tryPending: null, heldBack: null };
+    }
+    const receiver = last ? other(last.team) : 'a';
+    const from = lastScoreAt || 0;
+    const drives = Math.floor((ms - from) / SIM_DRIVE_MS);
+    const start = simDriveStart(from + (drives + 1) * SIM_DRIVE_MS);
+    const progress = ((ms - from) % SIM_DRIVE_MS) / SIM_DRIVE_MS;
+    return { possession: drives % 2 === 0 ? receiver : other(receiver), ownYard: simYard(start, start + 35, progress), tryPending: null, heldBack: null };
+  }
+
   function formatClock(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -686,14 +761,22 @@
     const cappedElapsed = Math.min(elapsed, totalMs);
     const q0 = completed ? SIM_QUARTERS - 1 : Math.min(SIM_QUARTERS - 1, Math.floor(elapsed / quarterMs));
     const msIntoQuarter = completed ? quarterMs : elapsed - q0 * quarterMs;
-    return {
-      a: simEventsThrough(plan, 'a', cappedElapsed),
-      b: simEventsThrough(plan, 'b', cappedElapsed),
+    const sit = completed ? null : simSituation(plan, cappedElapsed);
+    const held = team => (sit && sit.heldBack && sit.heldBack.team === team ? sit.heldBack.points : 0);
+    const out = {
+      a: simEventsThrough(plan, 'a', cappedElapsed) - held('a'),
+      b: simEventsThrough(plan, 'b', cappedElapsed) - held('b'),
       period: q0 + 1,
       clock: formatClock(quarterMs - msIntoQuarter),
       state: completed ? 'post' : 'in',
       completed
     };
+    if (sit && sit.possession) {
+      out.possession = sit.possession;
+      if (typeof sit.ownYard === 'number') out.ownYard = sit.ownYard;
+    }
+    if (sit && sit.tryPending) out.tryPending = sit.tryPending;
+    return out;
   }
 
   // Once a game is locked (started/finished), its status tracks whether the

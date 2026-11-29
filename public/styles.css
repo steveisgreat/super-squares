@@ -2530,7 +2530,13 @@ button.gd-tab[aria-selected="true"] { color: var(--accent); border-bottom-color:
 .helpers-status.is-ok { color: var(--live); }
 .helpers-list { display: flex; flex-direction: column; gap: 10px; }
 .helpers-list:empty { display: none; }
-.helpers-changes { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+.helpers-changes { border-top: 1px solid var(--border); padding-top: 8px; }
+/* A <details>, collapsed by default: the summary stands in for the old heading, with a chevron. */
+.helpers-changes > summary { cursor: pointer; list-style: none; font-weight: 700; padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+.helpers-changes > summary::-webkit-details-marker { display: none; }
+.helpers-changes > summary::before { content: '\25B8'; color: var(--muted); transition: transform 0.15s ease; }
+.helpers-changes[open] > summary::before { transform: rotate(90deg); }
+.helpers-changes[open] > summary { margin-bottom: 8px; }
 .helpers-changes ul { list-style: none; margin: 0; padding: 0; }
 .helpers-changes li { padding: 8px 0; border-bottom: 1px solid var(--border); line-height: 1.35; overflow-wrap: anywhere; }
 .helpers-changes li:last-child { border-bottom: 0; }
@@ -3713,9 +3719,18 @@ button.gd-pay.is-paid { background: var(--good-soft); color: var(--good); border
 
 /* ---- Player View: Live tab, rules sheet and the You won banner (R44) ---- */
 .pl-row.is-mine { border: 1px solid var(--good); }
+/* Live tab: what lands on a near square ("WSH +3 field goal"). */
+.pl-needs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 4px; font-size: var(--fs-sm); color: var(--muted); }
+.pl-need strong { color: var(--accent); font-weight: 800; }
+.pl-need-team { color: var(--text); font-weight: 700; }
+.pl-row .psi-coord { white-space: nowrap; flex: none; }
+.pl-need-or { font-size: var(--fs-xs, 0.75rem); opacity: 0.8; }
 .pl-who { min-width: 0; overflow-wrap: anywhere; }
 .pl-you { color: var(--good); font-weight: 800; font-size: var(--fs-sm); }
 .pl-pays { margin: 12px 0 0; line-height: 1.4; }
+/* Live tab: why a group of near squares is likely (who has the ball, a try to come). */
+.pl-note { margin: 0 0 10px; line-height: 1.4; color: var(--muted); }
+.pl-far .player-square-item { opacity: 0.75; }
 .ph-rules { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
 .ph-rules p { margin: 0 0 10px; line-height: 1.45; }
 .ph-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0 0 12px; }

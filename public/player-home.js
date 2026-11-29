@@ -71,6 +71,7 @@
     });
     if (won.length) return { text: `Won ${won.map(q => WON_WORD[q]).join(', ')}`, cls: 'status-winning' };
     if (live && live.nearKeys.has(key)) return { text: 'Close', cls: 'status-threat' };
+    if (live && live.dimKeys && live.dimKeys.has(key)) return { text: 'Long shot', cls: 'status-dormant' };
     if (live || game.status === 'finished') return { text: 'Out', cls: 'status-dormant' };
     return null;
   }
@@ -191,7 +192,14 @@
   }
 
   // ----- the Live tab -----
-  // Who would be paid if the quarter ended now, who is one likely score away, then every quarter.
+  // The play behind a near square (computeLiveHighlight's reasons), in words.
+  const PLAY_WORDS = {
+    extraPoint: 'extra point', twoPointTry: 'two-point try', safety: 'safety', fieldGoal: 'field goal',
+    touchdownNoKick: 'touchdown, no extra point', touchdown: 'touchdown', touchdownTwo: 'touchdown and two',
+    freeThrow: 'free throw', basket: 'basket', three: 'three'
+  };
+  // Who would be paid if the quarter ended now, who is one score away (split into likely next and
+  // could happen when the feed says who has the ball, likeliest first), then every quarter.
   // A board scored by hand shows the quarters only.
   function liveCards(game, me) {
     const computed = computeGame(game);
@@ -203,11 +211,24 @@
       const idx = row * 10 + col;
       return { idx, name: game.squares[idx] ? game.squares[idx].name : null };
     };
+    // What a near square needs, so the player knows who and what to root for:
+    // "Commanders +3 field goal" (the team as the board names it).
+    const abbrOf = side => (side === 'a' ? game.teamA : game.teamB) || (side === 'a' ? 'Team A' : 'Team B');
+    const ball = game.liveScore && game.liveScore.possession;
+    const needsHtml = (key) => {
+      const list = live && live.reasons ? live.reasons.get(key) : null;
+      if (!list || !list.length) return '';
+      return `<div class="pl-needs">${list.map(r => {
+        const defense = ball && r.side !== ball && /^touchdown/.test(r.play || '');
+        const words = defense ? (r.points === 6 ? 'defensive touchdown, no extra point' : 'defensive touchdown') : PLAY_WORDS[r.play] || '';
+        return `<span class="pl-need"><span class="pl-need-team">${escapeHtml(abbrOf(r.side))}</span> <strong>+${r.points}</strong>${words ? ` ${words}` : ''}</span>`;
+      }).join('<span class="pl-need-or">or</span>')}</div>`;
+    };
     const rowHtml = (key) => {
       const s = at(key);
       const mine = !!me && s.name === me;
       return `<div class="player-square-item pl-row${mine ? ' is-mine' : ''}">
-        <div class="pl-who"><strong>${s.name ? escapeHtml(s.name) : 'Open square'}</strong>${mine ? ' <span class="pl-you">Yours</span>' : ''}</div>
+        <div class="pl-who"><strong>${s.name ? escapeHtml(s.name) : 'Open square'}</strong>${mine ? ' <span class="pl-you">Yours</span>' : ''}${needsHtml(key)}</div>
         <div class="psi-coord">${coordHtml(game, s.idx)}</div></div>`;
     };
     if (live && q) {
@@ -219,10 +240,22 @@
           : `Nobody holds it: if ${WON_PHRASE[q]} ended now, ${money(res.amount)} would roll over.`;
       cards.push(el('div', 'card player-card pl-now', `<div class="player-card-head"><span class="player-card-title">Winning now</span></div>
         <div class="player-square-list">${rowHtml(live.winnerKey)}</div><p class="pl-pays">${pays}</p>`));
-      if (live.nearKeys.size) {
-        cards.push(el('div', 'card player-card pl-near', `<div class="player-card-head"><span class="player-card-title">One score away</span></div>
-          <div class="player-square-list">${Array.from(live.nearKeys).map(rowHtml).join('')}</div>`));
-      }
+      const ls = game.liveScore || {};
+      const teamOf = side => escapeHtml(side === 'a' ? game.teamA : game.teamB);
+      const group = (cls, title, note, keys) => {
+        if (!keys || !keys.size) return;
+        cards.push(el('div', `card player-card ${cls}`, `<div class="player-card-head"><span class="player-card-title">${title}</span></div>
+          ${note ? `<p class="pl-note">${note}</p>` : ''}<div class="player-square-list">${Array.from(keys).map(rowHtml).join('')}</div>`));
+      };
+      const split = live.dimKeys && live.dimKeys.size > 0;
+      const note = ls.tryPending ? `${teamOf(ls.tryPending)} just scored a touchdown; the try is next.`
+        : split && ls.possession
+          ? (typeof ls.ownYard === 'number' && ls.ownYard <= 5
+            ? `${teamOf(ls.possession)} has the ball inside its own 5: a safety is in play.`
+            : `${teamOf(ls.possession)} has the ball.`)
+          : '';
+      group('pl-near', split || ls.tryPending ? 'Likely next' : 'One score away', note, live.nearKeys);
+      if (split) group('pl-near pl-far', 'Could happen', `${teamOf(ls.possession === 'a' ? 'b' : 'a')} does not have the ball.`, live.dimKeys);
     }
     cards.push(winnersCard(game, computed, me, { title: 'Quarters', payouts: true }));
     return cards;
