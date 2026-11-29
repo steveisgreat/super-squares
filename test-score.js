@@ -238,9 +238,11 @@ async function main() {
   });
 
   // ---------- live highlight keeps working ----------
-  await check('manual liveScore drives computeLiveHighlight', () => {
+  await check('manual liveScore drives computeLiveHighlight when the host keeps every score', () => {
     const g = run(baseGame(), [{ op: 'set', a: 7, b: 3 }]);
-    eq(G.computeLiveHighlight(g).winnerKey, '7-3');
+    // Decision 031: scored at quarter ends only (the default), there is nothing live to follow.
+    eq(G.computeLiveHighlight(g), null);
+    eq(G.computeLiveHighlight(Object.assign({}, g, { handScoring: 'every' })).winnerKey, '7-3');
   });
 
   // ---------- drawn winner survives edit and undo ----------

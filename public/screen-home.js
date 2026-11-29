@@ -920,6 +920,15 @@
         <div class="pill" data-val="simulation" role="radio" tabindex="0" aria-checked="false">Simulation</div>
       </div>
       <p style="color:var(--muted); font-size:0.9rem;">Manual: you enter the score yourself on the phone or Game Day screen, and the app never contacts a score feed. Live: pick a game above and the score comes from a live score feed while the game is on; you can enter it yourself if the feed drops. Simulation: for testing or demos, the app invents a random game and plays it out (2-minute quarters) starting the moment you generate the grid numbers.</p>
+
+      <div id="hand-scoring-wrap">
+        <label id="hand-scoring-label">How will you keep score?</label>
+        <div class="radio-group choice-strip" id="hand-scoring-group" role="radiogroup" aria-labelledby="hand-scoring-label">
+          <div class="pill active" data-val="quarters" role="radio" aria-checked="true" tabindex="0">Quarter ends only</div>
+          <div class="pill" data-val="every" role="radio" aria-checked="false" tabindex="0">Every score</div>
+        </div>
+        <p style="color:var(--muted); font-size:0.9rem;">Every score: you enter each score as it happens, so players see who is winning right now and who is one score away. Quarter ends only: you enter the score when each quarter ends. You can change this during the game.</p>
+      </div>
     `;
 
     let league = 'nfl';
@@ -967,6 +976,7 @@
     let numberDraw = 'quick';
     let cutoffEnabled = false;
     let scoring = 'manual';
+    let handScoring = 'quarters';
 
     function setScoring(val) {
       scoring = val;
@@ -975,6 +985,8 @@
         x.classList.toggle('active', on);
         x.setAttribute('aria-checked', String(on));
       });
+      // Score keeping is a Manual scoring setting only (decision 031).
+      form.querySelector('#hand-scoring-wrap').hidden = val !== 'manual';
     }
     function setCutoffEnabled(on) {
       cutoffEnabled = on;
@@ -1085,6 +1097,17 @@
       });
     });
 
+    form.querySelectorAll('#hand-scoring-group .pill').forEach(p => {
+      const choose = () => {
+        form.querySelectorAll('#hand-scoring-group .pill').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-checked', 'false'); });
+        p.classList.add('active');
+        p.setAttribute('aria-checked', 'true');
+        handScoring = p.dataset.val;
+      };
+      p.addEventListener('click', choose);
+      p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
+    });
+
     form.querySelectorAll('#number-draw-group .pill').forEach(p => {
       const choose = () => {
         form.querySelectorAll('#number-draw-group .pill').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-checked', 'false'); });
@@ -1166,6 +1189,8 @@
         autoCutoffTime: cutoffEnabled ? new Date(form.querySelector('#f-cutoff').value).toISOString() : null,
         scoring,
         simulation: scoring === 'simulation',
+        // Saved for a Manual board only, and only when it isn't the default.
+        ...(scoring === 'manual' && handScoring === 'every' ? { handScoring } : {}),
         kickoffTime: selectedKickoff,
         status: 'picking',
         squares: emptyGrid(),

@@ -327,7 +327,7 @@
   }
 
   // Step 3 / TV board, with axis numbers and per-quarter badges. `liveHighlight`
-  // (TV screen only — see compute.js computeLiveHighlight) overlays the
+  // (the TV, Party View and Game Day boards — see compute.js computeLiveHighlight) overlays the
   // live-projected winner and its near-miss squares on top of whatever
   // quarter badges a cell already has; it never replaces them.
   function renderFullBoard(holder, game, computed, liveHighlight, opts) {

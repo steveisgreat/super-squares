@@ -21,9 +21,11 @@
     return !!(game.simulation || game.liveScore);
   }
 
-  // The host is the one entering the score, so there is no live play to follow.
+  // The host is the one entering the score, so there is no live play to follow, unless a Manual
+  // board's host keeps every score as it happens (decision 031).
   function scoredByHand(game) {
-    return scoringMode(game) === 'manual' || !isAutoScored(game) || !!(game.liveScore && game.liveScore.manual);
+    if (scoringMode(game) === 'manual') return !window.GameLogic.followsHostScore(game);
+    return !isAutoScored(game) || !!(game.liveScore && game.liveScore.manual);
   }
 
   // Every quarter this player has won so far. A pushed quarter has no winner of its own

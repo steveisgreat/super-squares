@@ -18,12 +18,13 @@
     description: 'description', teamA: 'Team A name', teamB: 'Team B name', teamAColor: 'Team A color', teamBColor: 'Team B color',
     swap: 'teams', league: 'league', gameDate: 'date', kickoffTime: 'kickoff', autoCutoffEnabled: 'auto cutoff', autoCutoffTime: 'cutoff time',
     squarePrice: 'square price', payouts: 'payout split', potOverride: 'total pot', pickMode: 'pick mode', numberDraw: 'number draw', guestPick: 'player picks',
-    scoring: 'scoring', game: 'game'
+    scoring: 'scoring', handScoring: 'score keeping', game: 'game'
   };
   const SCORING = { manual: 'Manual', live: 'Live', simulation: 'Simulation' };
   const LEAGUE = { nfl: 'NFL', nba: 'NBA', other: 'Other' };
   const PICK_MODE = { manual: 'Manual only', auto: 'Auto only', both: 'Both' };
   const NUMBER_DRAW = { quick: 'Quick pick', animated: 'Animated' };
+  const HAND_SCORING = { quarters: 'Quarter ends only', every: 'Every score' };
   const QUARTER_NAME = { q1: 'Q1', q2: 'Q2', q3: 'Q3', final: 'Final' };
   const COLORS = { teamAColor: '#ff6b6b', teamBColor: '#4dabf7' };
 
@@ -44,6 +45,7 @@
     if (k === 'autoCutoffEnabled') return v === true;
     if (k === 'pickMode') return v || 'both';
     if (k === 'numberDraw') return v || 'quick';
+    if (k === 'handScoring') return v || 'quarters';
     if (k === 'guestPick') return Object.assign({ on: false, max: GL.DEFAULT_GUEST_MAX, liftAt: null, lifted: false }, v);
     return v === undefined || v === '' ? null : v;
   }
@@ -89,6 +91,7 @@
     if (k === 'league') return LEAGUE[v] || v;
     if (k === 'pickMode') return PICK_MODE[v] || v;
     if (k === 'numberDraw') return NUMBER_DRAW[v] || v;
+    if (k === 'handScoring') return HAND_SCORING[v] || v;
     if (k === 'guestPick') return guestText(v);
     if (k === 'autoCutoffEnabled') return v ? 'On' : 'Off';
     if (k === 'kickoffTime' || k === 'autoCutoffTime') return v ? formatKickoffTime(v) : '(none)';
@@ -124,6 +127,8 @@
       const saw = draft[k] ? draft[k].saw : valueOf(base(), k);
       if (same(value, saw)) delete draft[k];
       else draft[k] = Object.assign({}, draft[k], { value, saw });
+      // Score keeping is a Manual scoring setting: leaving Manual drops a pending change to it.
+      if (k === 'scoring' && value !== 'manual') delete draft.handScoring;
       state.message = '';
       state.error = '';
     }
@@ -722,7 +727,14 @@
       }
       const mode = cur('scoring');
       if (mode === 'live' && now !== 'live') sec.appendChild(textEl('p', 'eg-hint', 'Check the live game above: Change picks it from the schedule.'));
-      if (mode !== 'manual' || s === 'over') return;
+      if (mode !== 'manual') return;
+      // How the host keeps score (decision 031): any time, a Manual board only.
+      const hs = textEl('div', 'eg-field', '');
+      hs.appendChild(textEl('span', '', 'How will you keep score?'));
+      pills(hs, 'handScoring', 'How will you keep score?', Object.entries(HAND_SCORING), cur('handScoring'), v => set('handScoring', v));
+      hs.appendChild(textEl('span', 'eg-hint', 'Every score: you enter each score as it happens, so players see who is winning right now and who is one score away.'));
+      sec.appendChild(hs);
+      if (s === 'over') return;
       const why = now === 'manual' ? blocked('kickoffTime') : null;
       if (why) {
         summary(sec, 'Kickoff', [shownValue('kickoffTime', valueOf(b, 'kickoffTime'))]);

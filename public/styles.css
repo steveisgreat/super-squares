@@ -2696,20 +2696,8 @@ button.pm-undo { min-height: 44px; flex: none; }
 .square-dialog .player-sub { margin: 0 0 8px; }
 .player-guest-line { color: var(--accent-hi); }
 
-/* ---- Game Day on a laptop or iPad (R25 part b) ----
-   The keyboard-scoring pieces. Below 1024 px, and on a phone, the wide layout (R35, end of file)
-   does not apply. */
+/* ---- Game Day on a laptop or iPad (R25 part b) ---- */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.sp-switch { display: inline-flex; align-items: center; gap: 10px; }
-.sp-switch-track { position: relative; width: 34px; height: 20px; border-radius: var(--r-pill); background: var(--border-strong); flex: none; transition: background 0.12s ease; }
-.sp-switch-track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--text); transition: transform 0.12s ease; }
-.sp-switch[aria-pressed="true"] .sp-switch-track { background: var(--accent); }
-.sp-switch[aria-pressed="true"] .sp-switch-track::after { transform: translateX(14px); background: var(--on-accent); }
-.sp-key {
-  display: inline-block; padding: 0 5px; border-radius: var(--r-xs); background: var(--bg); color: var(--muted);
-  font: 700 0.68rem/1.6 var(--mono, ui-monospace, Consolas, monospace);
-}
-.sp-primary .sp-key { background: rgba(0, 0, 0, 0.18); color: inherit; }
 kbd {
   display: inline-block; min-width: 1.6em; padding: 1px 6px; text-align: center;
   font: 700 0.8rem/1.5 var(--mono, ui-monospace, Consolas, monospace);
@@ -3542,7 +3530,6 @@ label.theme-card.is-chosen .theme-check { display: inline-flex; }
   .gd-side .sp-play { min-height: 44px; padding: 0 10px; }
   .gd-side .sp-play-label { font-size: var(--fs-sm); }
   .gd-side .sp-end { min-height: 48px; font-size: var(--fs-md); }
-  .gd-side .sp-switch { gap: 8px; font-size: var(--fs-sm); padding: 0 8px; }
 
   .gd-pane { container-type: inline-size; }
 

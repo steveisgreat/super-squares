@@ -417,12 +417,15 @@
     boardCard.appendChild(boardHolder);
     SBS.board.tapNames(boardCard); // phone widths show initials
     // Redraws the grid and fits what depends on its size: team pills, long names (R35).
+    // The live pulse (winning now, near, dimmed) as on the TV. A Manual board shows it only when the
+    // host keeps every score (computeLiveHighlight checks, decision 031).
+    const liveOf = () => window.GameLogic.computeLiveHighlight(game);
     function drawBoard(c) {
-      SBS.board.renderFullBoard(boardHolder, game, c, null, { zoom: true, liveBar: 'live' });
+      SBS.board.renderFullBoard(boardHolder, game, c, liveOf(), { zoom: true, liveBar: 'live' });
       fitTeamBadges(boardHolder);
       SBS.board.fitNames(boardHolder);
     }
-    SBS.board.renderFullBoard(boardHolder, game, computed, null, { zoom: true, liveBar: 'live' });
+    SBS.board.renderFullBoard(boardHolder, game, computed, liveOf(), { zoom: true, liveBar: 'live' });
     boardCard.appendChild(SBS.board.legend({ won: true, corners: true, unpaid: true }));
 
     // ---- Results panel ----
@@ -430,7 +433,6 @@
     layout.appendChild(resultsCard);
     // The score pad sits above the quarters list, which carries the payouts.
     const scorePanel = SBS.scorePanel.create({
-      keyboard: !phone, // the Keyboard scoring switch shows on wide screens with a mouse only
       quarters: false,
       liveNote: false, // the live strip sits above the tabs
       // The winner the server drew: spin for it here at once, as the TV does on its next poll.
@@ -458,8 +460,10 @@
 
     // ---- Phone tabs: Score | Board | Live | Players ----
     // Live is the guest view's Live tab, the same cards (player-home.js), because the phone's
-    // grid is too small to read who is winning or close.
-    const livePane = phone ? el('div', 'player-pane gd-live') : null;
+    // grid is too small to read who is winning or close. A wide screen gets it too once the grid
+    // is locked: who is winning now and who is one score away, with what they need.
+    const gridLocked = game.status === 'started' || game.status === 'finished';
+    const livePane = phone || gridLocked ? el('div', 'player-pane gd-live') : null;
     function drawLive() {
       if (livePane) livePane.replaceChildren(...SBS.playerHome.liveCards(game, null));
     }
@@ -775,9 +779,14 @@
       const helpersPane = el('section', 'gd-pane gd-helpers-pane');
       const helpersTab = SBS.helpers.tab(game);
       helpersPane.appendChild(helpersTab.el);
-      const tabOrder = ['score', 'players', 'helpers'];
-      const tabNames = { score: 'Score', players: 'Players', helpers: 'Helpers' };
+      const tabOrder = livePane ? ['score', 'live', 'players', 'helpers'] : ['score', 'players', 'helpers'];
+      const tabNames = { score: 'Score', live: 'Live', players: 'Players', helpers: 'Helpers' };
       const panes = { score: scorePane, players: playersPane, helpers: helpersPane };
+      if (livePane) {
+        panes.live = el('section', 'gd-pane gd-live-pane');
+        panes.live.appendChild(livePane);
+        drawLive();
+      }
       const tabEls = {};
       tabOrder.forEach(k => {
         const t = el('button', 'gd-tab', tabNames[k]);
@@ -816,7 +825,7 @@
         if (k === 'helpers') helpersTab.show(); else helpersTab.stop();
         if (focus) tabEls[k].focus();
       }
-      side.append(liveStrip.el, tabBar, scorePane, playersPane, helpersPane);
+      side.append(liveStrip.el, tabBar, ...tabOrder.map(k => panes[k]));
       showPlayers = () => selectWide('players', true);
 
       function shown(g) {
@@ -875,8 +884,6 @@
         const g = game;
         const sc = shown(g);
         const st = statusOf(g);
-        const names = [...new Set(g.squares.filter(Boolean).map(sq => sq.name))].length;
-        tabEls.players.textContent = `Players (${names})`;
         const sig = JSON.stringify([sc, st, g.teamA, g.teamB]);
         if (sig !== nowSig) {
           nowSig = sig;

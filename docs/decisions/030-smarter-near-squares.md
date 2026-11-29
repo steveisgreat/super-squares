@@ -44,7 +44,9 @@ while the last play still read "Touchdown". There is no wall-clock time for a sc
 - NBA and other leagues are unchanged. Nothing that pays reads any of this.
 
 ## Consequences
-- Fewer, likelier near squares on the TV, Party View and Game Day.
+- Fewer, likelier near squares on the TV, Party View and Game Day. The Game Day board (wide and
+  phone) shows the same pulse, except on a board scored by hand; wide Game Day has a Live tab once
+  the grid is locked.
 - **Player View's Live tab groups them by likelihood:** "Likely next" (the team with the ball, or
   the try after a touchdown, with a line saying which) and "Could happen" (the dimmed squares,
   marked "Long shot" on My Squares). With no possession it stays one "One score away" list.

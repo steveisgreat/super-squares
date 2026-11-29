@@ -1,6 +1,6 @@
-// Keyboard scoring on Game Day (R25 part b): the pure parts in public/compute.js.
-// scoreKeyOp maps a key to a score op for a league; inverseScoreOp says how to undo an op
-// that was just applied, given the board before and after. Test-first because a wrong undo
+// The score pad's undo (public/compute.js). Keyboard scoring (R25 part b) was removed; the pad's
+// plays and inverseScoreOp, which says how to undo an op that was just applied given the board
+// before and after, stay. Test-first because a wrong undo
 // moves a score that decides who wins money.
 //
 // Run with:  node test-scorekeys.js   (or: npm test)
@@ -19,53 +19,12 @@ function eq(a, b, what) {
 
 const add = (side, points) => ({ op: 'add', side, points });
 
-// ---- key to op ----
-check('NFL: Q W E R and U I O P run left to right down the buttons', () => {
-  [6, 1, 3, 2].forEach((points, i) => {
-    eq(G.scoreKeyOp('nfl', 'qwer'[i]), add('a', points));
-    eq(G.scoreKeyOp('nfl', 'uiop'[i]), add('b', points));
-  });
-});
-check('NBA: three plays, so the fourth key does nothing', () => {
-  [1, 2, 3].forEach((points, i) => {
-    eq(G.scoreKeyOp('nba', 'qwe'[i]), add('a', points));
-    eq(G.scoreKeyOp('nba', 'uio'[i]), add('b', points));
-  });
-  eq([G.scoreKeyOp('nba', 'r'), G.scoreKeyOp('nba', 'p')], [null, null]);
-});
-check('other sports: Q and U are +1, the rest do nothing', () => {
-  eq(G.scoreKeyOp('other', 'q'), add('a', 1));
-  eq(G.scoreKeyOp('other', 'u'), add('b', 1));
-  eq(G.scoreKeyOp('other', 'w'), null);
-  eq(G.scoreKeyOp('other', 'p'), null);
-});
+// ---- the pad's plays ----
 check('the pad lists the same plays in the same order', () => {
   eq(G.scorePlays('nfl').map(p => p.points), [6, 1, 3, 2]);
   eq(G.scorePlays('nba').map(p => p.points), [1, 2, 3]);
   eq(G.scorePlays('hockey').map(p => p.points), [1]);
 });
-check('an unknown league is treated as other', () => {
-  eq(G.scoreKeyOp(undefined, 'q'), add('a', 1));
-  eq(G.scoreKeyOp('hockey', 'u'), add('b', 1));
-});
-check('keys are case-insensitive', () => {
-  eq(G.scoreKeyOp('nfl', 'Q'), add('a', 6));
-  eq(G.scoreKeyOp('nfl', 'O'), add('b', 3));
-});
-check('other keys, empty and non-string input give null', () => {
-  eq(G.scoreKeyOp('nfl', 'z'), null);
-  eq(G.scoreKeyOp('nfl', 'Enter'), null);
-  eq(G.scoreKeyOp('nfl', ''), null);
-  eq(G.scoreKeyOp('nfl', undefined), null);
-  eq(G.scoreKeyOp('nfl', 7), null);
-  eq(G.scoreKeyOp('nfl', 'qq'), null);
-});
-check('each call returns a fresh op', () => {
-  const a = G.scoreKeyOp('nfl', 'q');
-  a.points = 99;
-  eq(G.scoreKeyOp('nfl', 'q'), add('a', 6));
-});
-
 // ---- inverse of an op ----
 function started(extra) {
   return Object.assign({ id: 'g', status: 'started', scoring: 'manual', league: 'nfl', squares: new Array(100).fill(null), results: {} }, extra || {});

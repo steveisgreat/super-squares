@@ -7,7 +7,7 @@
   'use strict';
 
   const SBS = window.SBS = window.SBS || {};
-  const { el, textEl, escapeHtml, money, showAlert, showConfirm, openSheet, teamBadge, fitTeamBadges, isPhone } = SBS.ui;
+  const { el, textEl, escapeHtml, money, showAlert, showConfirm, openSheet, teamBadge, fitTeamBadges } = SBS.ui;
   const GL = window.GameLogic;
   const { QUARTERS, QLABEL } = GL;
 
@@ -21,34 +21,7 @@
   const quarterOf = (period) => (period <= 3 ? 'q' + Math.max(period || 1, 1) : 'final');
   const qName = (q) => (q === 'final' ? 'Final' : QLABEL[q]);
 
-  // Keyboard scoring (Game Day on a laptop, R25 part b). The switch is remembered per browser.
-  const KEYS_STORE = 'sbs.keyscoring';
   const UNDO_DEPTH = 20;
-  const WIDE_Q = '(min-width: 1024px)';
-  const FINE_Q = '(hover: hover) and (pointer: fine)';
-  // Only one pad listens at a time, even if the screen is drawn again without a route change.
-  let activeTeardown = null;
-
-  function readKeysOn() {
-    try { return window.localStorage.getItem(KEYS_STORE) === '1'; } catch (e) { return false; }
-  }
-  function writeKeysOn(on) {
-    try { window.localStorage.setItem(KEYS_STORE, on ? '1' : '0'); } catch (e) { /* kept for this visit only */ }
-  }
-  function typingIn(t) {
-    return !!t && (t.isContentEditable === true || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''));
-  }
-  // A control that Enter would press: the key must go to it, not end the quarter.
-  function focusableControl(t) {
-    if (!t || t === document.body || t === document.documentElement || !t.matches) return false;
-    return t.matches('button, a[href], summary, input, select, textarea, [contenteditable], [role=button], [role=link], [role=tab], [tabindex]:not([tabindex="-1"])');
-  }
-  // Any dialog or overlay: a confirm, the player window, the room chooser, the winner reveal.
-  function overlayOpen() {
-    if (document.querySelector('[role=dialog], [aria-modal=true], .manage-modal, .draw-reveal-overlay')) return true;
-    return Array.prototype.some.call(document.body.children, n => n.tagName === 'DIV' && n.id !== 'app' && n.style.position === 'fixed');
-  }
-
   // What a quarter's result means, in words. `r` is computeGame(...).results[q].
   function outcomeText(r) {
     if (r.winnerName) return `${r.winnerName} wins ${money(GL.payoutAmount(r))}`;
@@ -77,10 +50,10 @@
   }
 
   // opts: { getGame(): game, setGame(game): void, patch(id, op)?, onError(err)?, onDrawn(game)?,
-  // keyboard?, quarters?, readOnly? }. setGame is called with the freshest copy after every
+  // quarters?, readOnly? }. setGame is called with the freshest copy after every
   // optimistic step and every server answer. `patch` replaces the API call; `onError` returning
   // true means it dealt with the error; `onDrawn` runs after this screen drew the final's winner.
-  // `liveNote: false` leaves the live strip to the screen. `keyboard` (Game Day only) adds the Keyboard scoring switch and the keys. `quarters: false`
+  // `liveNote: false` leaves the live strip to the screen. `quarters: false`
   // leaves out the quarter list (Game Day has its own, with the payouts). `readOnly: false` hides
   // the pad on a board nobody is scoring by hand (the Party View strip).
   // "Live scoring is Active / Offline" for a Live board that is locked and not over; null otherwise.
@@ -154,11 +127,9 @@
     let sig = null;
     let said = ''; // the last thing done here, or why there is nothing to undo
     let hot = null; // the side that just scored a touchdown (its Extra point button is lit)
-    let keysOn = opts.keyboard ? readKeysOn() : false;
     const undoStack = []; // { inv, what } for what this screen did, newest last
 
     const game = () => opts.getGame();
-    const keysOffered = () => !!opts.keyboard && !isPhone() && window.matchMedia(WIDE_Q).matches && window.matchMedia(FINE_Q).matches;
     const sideName = (g, side) => (side === 'a' ? g.teamA : g.teamB);
     const open = (g) => !!g && (g.status === 'started' || g.status === 'finished');
     const canScore = (g) => open(g) && GL.manualEntry(g);
@@ -235,13 +206,6 @@
       return r.pushed || r.needsDraw ? 'Empty square' : null;
     }
 
-    function keyCap(text) {
-      const k = el('span', 'sp-key');
-      k.textContent = text;
-      k.setAttribute('aria-hidden', 'true');
-      return k;
-    }
-
     function teamColumn(g, side, cur, scoring, finished) {
       const name = sideName(g, side);
       const col = el('section', 'sp-team');
@@ -262,8 +226,6 @@
       }
       if (!scoring || finished) return col;
       const plays = el('div', 'sp-plays');
-      const letters = side === 'a' ? 'QWER' : 'UIOP';
-      const showKeys = keysOn && keysOffered() && holdsScore(g);
       GL.scorePlays(g.league).forEach((p, i) => {
         const lit = hot === side && p.points === 1 && g.league === 'nfl';
         const b = el('button', 'sp-btn sp-play' + (lit ? ' is-lit' : ''));
@@ -271,7 +233,6 @@
         b.appendChild(textEl('span', 'sp-play-label', p.label));
         const pts = el('span', 'sp-pts');
         pts.appendChild(textEl('span', '', '+' + p.points));
-        if (showKeys) { pts.appendChild(keyCap(letters[i])); b.setAttribute('aria-keyshortcuts', letters[i]); }
         b.appendChild(pts);
         b.setAttribute('data-spkey', `p-${side}-${i}`);
         b.setAttribute('aria-label', `${name} ${p.word}, add ${p.points}`);
@@ -517,7 +478,7 @@
       // Everything below is rebuilt only when it changes, so a poll never takes a button away
       // from under a finger.
       const next = JSON.stringify([g.status, scoring, g.scoring, g.simulation, g.league, g.teamA, g.teamB, g.liveOverride, g.liveFeed && g.liveFeed.available,
-        g.liveScore, g.results, g.paidOut, g.squares, g.axisX, g.axisY, g.squarePrice, g.payouts, g.potOverride, hot, drawing, keysOn && keysOffered(), keysOffered()]);
+        g.liveScore, g.results, g.paidOut, g.squares, g.axisX, g.axisY, g.squarePrice, g.payouts, g.potOverride, hot, drawing]);
       if (next === sig) return;
       sig = next;
 
@@ -544,11 +505,9 @@
         const end = textEl('button', 'sp-btn sp-primary sp-end', toOt ? 'Go to overtime' : cur.period >= 4 ? 'End the game' : `End ${periodWord(cur.period)}`);
         end.type = 'button';
         end.setAttribute('data-spkey', 'end');
-        if (keysOn && keysOffered() && holdsScore(g)) { end.appendChild(keyCap('Enter')); end.setAttribute('aria-keyshortcuts', 'Enter'); }
         end.addEventListener('click', openEnd);
         actions.appendChild(end);
       }
-      if (keysOffered() && scoring) actions.appendChild(keysSwitch());
       // Ending the game before the fourth quarter is out of the way on purpose.
       if (scoring && !finished && (cur.period < 4 || cur.a === cur.b)) {
         const fin = textEl('button', 'sp-link', 'Make this the final score');
@@ -593,50 +552,6 @@
       fillLiveStrip(noteEl, g);
     }
 
-    // ---- Keyboard scoring (Game Day, wide screens with a mouse) ----
-    function keysSwitch() {
-      const sw = el('button', 'sp-btn sp-switch', '');
-      sw.type = 'button';
-      sw.setAttribute('aria-pressed', keysOn ? 'true' : 'false');
-      sw.setAttribute('data-spkey', 'kbd-switch');
-      sw.innerHTML = '<span class="sp-switch-track" aria-hidden="true"></span><span class="sp-switch-label">Keyboard scoring</span>';
-      sw.addEventListener('click', () => {
-        keysOn = !keysOn;
-        writeKeysOn(keysOn);
-        said = keysOn ? 'Keyboard scoring is on.' : 'Keyboard scoring is off.';
-        draw();
-      });
-      // The keys show on the buttons while it is on; the rest is said here, not in a legend.
-      sw.title = 'Letters on the buttons add points. Enter ends the quarter (it asks first). ' + (/Mac|iPhone|iPad/.test(navigator.platform || '') ? 'Cmd Z' : 'Ctrl Z') + ' undoes what you scored here.';
-      return sw;
-    }
-
-    // Keys act only while the pad is showing and the host holds the score: a Manual board, or a
-    // Live board already taken over. A key never takes a Live board over from the feed.
-    const holdsScore = (g) => !!g && (GL.scoringMode(g) === 'manual' || g.liveOverride === true);
-
-    function onKeyDown(e) {
-      if (!keysOn || !keysOffered() || root.hidden || !root.isConnected) return;
-      if (e.defaultPrevented || e.repeat || document.hidden) return;
-      if (typingIn(e.target) || typingIn(document.activeElement) || overlayOpen()) return;
-      const g = game();
-      if (!holdsScore(g) || !open(g)) return;
-      const key = typeof e.key === 'string' ? e.key : '';
-      const mod = e.ctrlKey || e.metaKey;
-      if (mod && !e.altKey && !e.shiftKey && key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); return; }
-      if (mod || e.altKey || g.status !== 'started') return;
-      if (key === 'Enter') {
-        if (focusableControl(e.target)) return;
-        e.preventDefault();
-        openEnd();
-        return;
-      }
-      const op = GL.scoreKeyOp(g.league, key);
-      if (!op) return;
-      e.preventDefault();
-      addPlay(op.side, GL.scorePlays(g.league).find(p => p.points === op.points));
-    }
-
     // A poll brought a change made somewhere else: what was done here may no longer undo cleanly.
     function clearUndo() {
       if (undoStack.length) said = 'The score changed on another device.';
@@ -644,22 +559,6 @@
       undoStack.length = 0;
       hot = null;
       draw();
-    }
-
-    if (opts.keyboard) {
-      if (activeTeardown) activeTeardown();
-      const mqs = [window.matchMedia(WIDE_Q), window.matchMedia(FINE_Q)];
-      const redraw = () => draw();
-      document.addEventListener('keydown', onKeyDown);
-      // (addListener: older Safari has no addEventListener on a media query)
-      mqs.forEach(m => { if (m.addEventListener) m.addEventListener('change', redraw); else m.addListener(redraw); });
-      const teardown = () => {
-        document.removeEventListener('keydown', onKeyDown);
-        mqs.forEach(m => { if (m.removeEventListener) m.removeEventListener('change', redraw); else m.removeListener(redraw); });
-        if (activeTeardown === teardown) activeTeardown = null;
-      };
-      activeTeardown = teardown;
-      SBS.onLeaveScreen(teardown);
     }
 
     draw();

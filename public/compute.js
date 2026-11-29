@@ -190,6 +190,12 @@
   // Other: the sport is unknown, so no near squares, only the current winner.
   const NEAR_SCORE_DELTAS = { nfl: [7, 3, 6, 2], nba: [2, 1, 3], other: [] };
 
+  // A Manual board whose host keeps every score (decision 031): the Live tab and the pulse follow
+  // the host's running score. Scored only at quarter ends (the default), there is nothing to follow.
+  function followsHostScore(game) {
+    return scoringMode(game) === 'manual' && game.handScoring === 'every';
+  }
+
   // The classic two-point chart: after a touchdown, a team trailing by 2, 5, 9 or 12, or
   // leading by 1 or 5, goes for two. Teams follow it mostly late, so it counts only from the
   // 4th quarter on (period 5+ is overtime); an unknown quarter counts as early.
@@ -202,7 +208,7 @@
 
   // The square that would win right now if the live/simulated score ended
   // exactly as-is, plus every square one probable score away for either
-  // team. Used only by the TV screen to show where the game is heading
+  // team. Used by the TV, Party View and Game Day boards and the Live tab to show where the game is heading
   // before a quarter (or the whole game) actually locks in — returns null
   // whenever there's no live feed in progress or no axis numbers yet.
   //
@@ -216,6 +222,7 @@
   //     the offense cannot score 2 on a drive, the defense cannot kick a field goal.
   // Otherwise both teams' squares are near.
   function computeLiveHighlight(game) {
+    if (!followsHostScore(game) && scoringMode(game) === 'manual') return null;
     const live = game.liveScore;
     if (!live || live.state !== 'in') return null;
     if (live.a === null || live.a === undefined || live.b === null || live.b === undefined) return null;
@@ -442,6 +449,9 @@
   // (decision 012), so any field that reaches markup, a style or a lookup key
   // is held to the exact type the screens expect. The screens escape as well.
   const NUMBER_DRAWS = ['quick', 'animated'];
+  // How the host keeps a Manual board's score (decision 031): only at quarter ends (the default),
+  // or every score as it happens, which lets the Live tab and the pulse follow the host's score.
+  const HAND_SCORINGS = ['quarters', 'every'];
   const PICK_MODES = ['manual', 'auto', 'both'];
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const DATETIME_RE = /^\d{4}-\d{2}-\d{2}T[\d:.]{4,18}(Z|[+-]\d{2}:?\d{2})?$/;
@@ -563,6 +573,7 @@
 
     if (!isUnset(game.pickMode) && PICK_MODES.indexOf(game.pickMode) === -1) return `Pick mode must be one of: ${PICK_MODES.join(', ')}.`;
     if (!isUnset(game.numberDraw) && NUMBER_DRAWS.indexOf(game.numberDraw) === -1) return `Number draw must be one of: ${NUMBER_DRAWS.join(', ')}.`;
+    if (!isUnset(game.handScoring) && HAND_SCORINGS.indexOf(game.handScoring) === -1) return `Score keeping must be one of: ${HAND_SCORINGS.join(', ')}.`;
     if (!isUnset(game.drawnAt) && !isWhole(game.drawnAt, Number.MAX_SAFE_INTEGER)) return 'The draw time is not valid.';
     for (const [key, label] of [['autoCutoffTime', 'Cutoff'], ['kickoffTime', 'Kickoff']]) {
       const v = game[key];
@@ -1051,18 +1062,6 @@
     other: [{ label: 'Point', word: 'point', points: 1 }]
   };
   const scorePlays = (league) => (hasOwn(SCORE_PLAYS, league) ? SCORE_PLAYS[league] : SCORE_PLAYS.other);
-
-  // Keyboard scoring (Game Day, R25 part b): Q W E R score for team A and U I O P for team B, left
-  // to right down the pad's buttons, without regard to case. Returns a fresh 'add' op, or null for
-  // a key that scores nothing.
-  const SCORE_KEYS = { a: 'qwer', b: 'uiop' };
-  function scoreKeyOp(league, key) {
-    if (typeof key !== 'string' || key.length !== 1) return null;
-    const k = key.toLowerCase();
-    const side = SCORE_KEYS.a.indexOf(k) !== -1 ? 'a' : 'b';
-    const play = scorePlays(league)[SCORE_KEYS[side].indexOf(k)];
-    return play ? { op: 'add', side, points: play.points } : null;
-  }
 
   // The op that undoes `op` after it was applied to `before` and gave `after` (both whole games),
   // or null when there is nothing to undo. An add is undone by the opposite add, for what it really
@@ -1592,14 +1591,14 @@
   // save here, so a stale screen or an old cached page can't write past a line.
 
   const EDIT_FIELDS = ['description', 'teamA', 'teamB', 'teamAColor', 'teamBColor', 'swap', 'league', 'gameDate', 'kickoffTime',
-    'autoCutoffEnabled', 'autoCutoffTime', 'squarePrice', 'payouts', 'potOverride', 'pickMode', 'numberDraw', 'guestPick', 'scoring'];
+    'autoCutoffEnabled', 'autoCutoffTime', 'squarePrice', 'payouts', 'potOverride', 'pickMode', 'numberDraw', 'guestPick', 'scoring', 'handScoring'];
   // What a whole-document PUT may not change once the board is locked: settings go through edit.
   const LOCKED_FIELDS = EDIT_FIELDS.filter(k => k !== 'swap').concat('simulation');
   const FIELD_LABEL = {
     description: 'The description', teamA: 'Team A', teamB: 'Team B', teamAColor: 'Team A color', teamBColor: 'Team B color',
     swap: 'Rows and columns', league: 'The league', gameDate: 'The date', kickoffTime: 'The kickoff', autoCutoffEnabled: 'Auto cutoff',
     autoCutoffTime: 'The cutoff time', squarePrice: 'The square price', payouts: 'The payout split', potOverride: 'Total pot',
-    pickMode: 'Pick mode', numberDraw: 'Number draw', guestPick: 'Player picks', scoring: 'The scoring', simulation: 'Simulation'
+    pickMode: 'Pick mode', numberDraw: 'Number draw', guestPick: 'Player picks', scoring: 'The scoring', handScoring: 'Score keeping', simulation: 'Simulation'
   };
   const QUARTER_WORDS = { q1: 'Q1', q2: 'Q2', q3: 'Q3', final: 'the Final' };
   const CHANGE_KINDS = ['price', 'payouts', 'pot', 'swap', 'teams', 'game', 'numbers'];
@@ -1685,6 +1684,7 @@
     if (k === 'simulation' || k === 'autoCutoffEnabled') return v === true;
     if (k === 'pickMode') return v || 'both';
     if (k === 'numberDraw') return v || 'quick';
+    if (k === 'handScoring') return v || 'quarters';
     if (k === 'guestPick') return Object.assign({ on: false, max: DEFAULT_GUEST_MAX, liftAt: null, lifted: false }, isRecord(v) ? v : null);
     return v === undefined || v === '' ? null : v;
   }
@@ -1933,6 +1933,9 @@
           // wrong (the wrong game, stuck), and keeps the score as it stands.
           return warn('scoring', k);
         }
+        case 'handScoring':
+          // Any time: it changes only what screens show. A Manual board's setting only.
+          return (has('scoring') ? settingOf(set, 'scoring') : mode) === 'manual' ? null : 'Score keeping is a Manual scoring setting.';
         default: return 'That field is not a setting.';
       }
     };
@@ -1950,6 +1953,7 @@
     }
     if (has('scoring')) {
       g.simulation = g.scoring === 'simulation';
+      if (g.scoring !== 'manual') delete g.handScoring; // a Manual setting only
       g.liveScore = null;
       delete g.liveOverride;
       // Live to Manual once the game is under way: the host's pad starts from the score as it stands.
@@ -2099,9 +2103,9 @@
     applyGuestOp, applySquaresOp, guestCap, DEFAULT_GUEST_MAX, guestNameOf, paidSquareCount, unpaidSquares, cleanGuestName, nameKey,
     THEMES, isTheme, owedSummary, paidAfterAdd, hostAddSquares, setPaidCount, pruneEmptyPlayers, unpaidGuestPicks, parsePlayerList,
     QUARTERS, QLABEL, STATUSES, LEAGUES, SCORING_MODES,
-    scoringMode, manualEntry, applyScoreOp, scorePlays, scoreKeyOp, inverseScoreOp, undoTarget, belowEndedQuarter, manualState, hasResult,
+    scoringMode, manualEntry, applyScoreOp, scorePlays, inverseScoreOp, undoTarget, belowEndedQuarter, manualState, hasResult,
     shuffle, shuffledDigits, emptyGrid,
-    potOf, actualPotOf, findCol, findRow, computeGame, computeLiveHighlight, payoutAmount, drawnDigits,
+    potOf, actualPotOf, findCol, findRow, computeGame, computeLiveHighlight, followsHostScore, payoutAmount, drawnDigits,
     payoutStatus, applyPayoutOp, paidQuartersDisturbed, whoToPay,
     validateGame, isPlayerName, isColor, isDigitPermutation, syncStatus,
     cutoffPassed, lockGame,
