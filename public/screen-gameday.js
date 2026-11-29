@@ -293,23 +293,21 @@
     if (gdEdit && gdEdit.id === game.id && !(gdPopup && gdPopup.isOpen())) setTimeout(showEditor, 0);
     const connectBtn = SBS.deviceChooser.button(game);
     if (menuBar) {
-      // A phone or tablet keeps the bar to Home, the matchup (centered) and one menu: Connect, Party
-      // View, Edit game, after the join link; a tablet adds Stop while the board is on a TV. Each item
-      // does what its wide-screen button does; Edit hands focus back to the menu.
+      // A phone or tablet keeps the bar to Home, the matchup (centered) and one menu: Connect and
+      // Edit game; a tablet adds Party View and, while the board is on a TV, Stop. The join link
+      // lives in Connect. Each item does what its wide-screen button does; Edit hands focus back.
       const menuBtn = el('button', 'gd-bar-btn gd-icon-only gd-menu', MENU_ICON);
       menuBtn.type = 'button';
       menuBtn.setAttribute('aria-label', 'Menu');
       menuBtn.setAttribute('aria-haspopup', 'dialog');
       menuBtn.setAttribute('aria-expanded', 'false');
       const icon = (b) => b.querySelector('svg').outerHTML;
-      const joinNote = SBS.ui.menuNote(bar);
       menuBtn.addEventListener('click', () => SBS.showMenu(menuBtn, {
         label: 'Game Day menu',
         dropdown: true,
         items: [
-          ...(game.joinCode ? [{ label: `Join code ${game.joinCode}`, sub: 'Copy the join link', icon: SBS.ui.COPY_ICON, onSelect: () => SBS.playerView.copyJoinLink(game, joinNote) }] : []),
           { label: 'Connect', icon: icon(connectBtn), onSelect: () => SBS.deviceChooser.open(game, menuBtn) },
-          { label: 'Party View', icon: icon(partyBtn), onSelect: () => partyBtn.click() },
+          ...(tablet ? [{ label: 'Party View', icon: icon(partyBtn), onSelect: () => partyBtn.click() }] : []),
           { label: 'Edit game', icon: icon(editBtn), onSelect: () => toggleEdit() },
           ...(tablet && SBS.present.isOpen(game.id) ? [{ label: 'Stop showing on the TV', onSelect: () => SBS.present.stop(game.id) }] : [])
         ]

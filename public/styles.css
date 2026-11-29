@@ -2815,7 +2815,6 @@ button.gd-onair {
 }
 .gd-onair-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
 .gd-topbar-phone { position: relative; padding: 6px 8px; min-height: 60px; }
-.gd-topbar-phone .menu-note { right: 8px; }
 .gd-topbar-phone .gd-match { font-size: var(--fs-md); }
 .gd-topbar-phone .gd-match .team-badge { font-size: var(--fs-sm); }
 .gd-topbar-phone button.gd-bar-btn.gd-connect { padding: 0 12px; }
@@ -2836,14 +2835,13 @@ button.gd-onair {
   .gd-topbar-phone .gd-match .vs-sep { font-size: var(--fs-xs); }
 }
 /* A tablet (Game Day and picking): the phone's bar at tablet size. Home, the matchup at the true
-   center with no description, one menu. The note says what a menu item did ("Link copied"). */
+   center with no description, one menu. */
 .topbar.gd-topbar-tablet { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 12px; padding: 6px 16px; min-height: 64px; }
 .gd-topbar-tablet .gd-meta { display: none; }
 .gd-topbar-tablet .gd-head { align-items: center; justify-content: center; }
 .gd-topbar-tablet .gd-match { max-width: 100%; justify-content: center; font-size: var(--fs-xl); }
 .gd-topbar-tablet .gd-match .team-badge { font-size: var(--fs-md); }
 .gd-topbar-tablet .nav { justify-content: flex-end; }
-.gd-topbar-tablet .menu-note { right: 16px; }
 
 /* ---- Picking screen (redesign of R25) ----
    Two columns from 1024 px (one panel with Add squares and Players tabs, then the board), one

@@ -199,15 +199,16 @@
     place();
     window.addEventListener('resize', place);
 
-    // Players: Share link on a phone (the share sheet) or Copy link on a wide screen, then View QR
-    // (the QR window, which has Print).
+    // Players: Share link on a phone or tablet (the share sheet) or Copy link on a computer, then
+    // View QR (the QR window, which has Print).
     const linkNote = box.querySelector('#room-link-note');
     const playersRow = box.querySelector('.connect-players-row');
     if (game.joinCode) {
-      const link = el('button', '', phone ? 'Share link' : 'Copy link');
+      const share = phone || SBS.ui.isTablet();
+      const link = el('button', '', share ? 'Share link' : 'Copy link');
       link.type = 'button';
       link.addEventListener('click', () => {
-        if (phone) SBS.playerView.shareBoard(game, linkNote);
+        if (share) SBS.playerView.shareBoard(game, linkNote);
         else SBS.playerView.copyJoinLink(game, linkNote);
       });
       playersRow.appendChild(link);

@@ -459,15 +459,6 @@
     return /Mobi|iPhone|Android.*Mobile/.test(ua) && !isIpad;
   }
 
-  // A status line under a menu bar's right end, for what a menu item did ("Link copied").
-  function menuNote(bar) {
-    const note = el('div', 'gd-chip-note menu-note');
-    note.setAttribute('role', 'status');
-    note.setAttribute('aria-live', 'polite');
-    bar.appendChild(note);
-    return note;
-  }
-
   // An iPad or Android tablet (same UA reading as detectDeviceInfo's "Tablet"). Game Day and the
   // picking screen give a tablet the phone's top bar: the matchup centered, one menu for the rest.
   function isTablet() {
@@ -1169,7 +1160,7 @@
   SBS.ui = {
     showHeardSheet, openSheet, el, textEl, escapeHtml, isColor, money, overlayEl, fullscreen, keepScreenAwake, keepPartyAwake, partyHistory,
     showModal, showConfirm, showAlert, disturbMessage, showChoice, showPasswordPrompt, showEmailPrompt, closeEmailPrompt, clearPendingLogin, signInConsent,
-    shownDescription, topbar, HOME_ICON, BACK_ICON, formatGameDate, statusLabel, isTvBrowser, isPhone, isTablet, menuNote,
+    shownDescription, topbar, HOME_ICON, BACK_ICON, formatGameDate, statusLabel, isTvBrowser, isPhone, isTablet,
     formatKickoffTime, kickoffNotice,
     teamMeta, teamStyle, applyTeamColors, resetTeamColors, teamLogoTag,
     legalLinks, teamColor, teamEdge, readableTextColor, teamBadge, fitTeamBadges, teamAbbr, shadeColor,
