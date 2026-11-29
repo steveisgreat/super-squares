@@ -49,9 +49,9 @@
     const editBtn = SBS.editForm.barButton(phone, () => SBS.editForm.open(game.id, 'picking'));
     const connectBtn = SBS.deviceChooser.button(game);
     if (menuBar) {
-      // A phone or tablet keeps the bar to Home, the matchup and one menu, as on Game Day: Connect
-      // and Edit game. A tablet adds the join link and Party View (the TV board); a phone has no
-      // Party View, since its mirror opens once the numbers are drawn.
+      // A phone or tablet keeps the bar to Home, the matchup and one menu, as on Game Day: Connect,
+      // Party View and Edit game; a tablet adds the join link. Party View is the TV board on every
+      // device here: the phone's mirror has nothing to show until the numbers are drawn.
       const menuBtn = el('button', 'gd-bar-btn gd-icon-only gd-menu', SBS.ui.MENU_ICON);
       menuBtn.type = 'button';
       menuBtn.setAttribute('aria-label', 'Menu');
@@ -65,7 +65,7 @@
         items: [
           ...(tablet && game.joinCode ? [{ label: `Join code ${game.joinCode}`, sub: 'Copy the join link', icon: SBS.ui.COPY_ICON, onSelect: () => SBS.playerView.copyJoinLink(game, joinNote) }] : []),
           { label: 'Connect', icon: icon(connectBtn), onSelect: () => SBS.deviceChooser.open(game, menuBtn) },
-          ...(tablet ? [{ label: 'Party View', icon: SBS.ui.MAXIMIZE_ICON, onSelect: () => SBS.go({ screen: 'tv', id: game.id, from: 'board' }) }] : []),
+          { label: 'Party View', icon: SBS.ui.MAXIMIZE_ICON, onSelect: () => SBS.go({ screen: 'tv', id: game.id, from: 'board' }) },
           { label: 'Edit game', icon: icon(editBtn), onSelect: () => editBtn.click() }
         ]
       }));
@@ -899,10 +899,15 @@
       if (wide || tabbed) side.appendChild(foot);
       if (tabbed) {
         [boardHead, tabBar, boardCard, side].forEach(n => layout.appendChild(n));
-      } else {
+      } else if (wide) {
         boardCard.prepend(boardHead);
         side.prepend(tabBar);
-        (wide ? [side, boardCard] : [side, boardCard, foot]).forEach(n => layout.appendChild(n));
+        [side, boardCard].forEach(n => layout.appendChild(n));
+      } else {
+        // Stacked (an iPad upright, 700 to 1023 px): the four stats lead the page, above the tabs,
+        // as on a phone, instead of sitting on the grid below them.
+        side.prepend(tabBar);
+        [boardHead, side, boardCard, foot].forEach(n => layout.appendChild(n));
       }
       labelTabs();
       placeClaim();

@@ -94,10 +94,12 @@
     return `<span class="home-chip ${c.cls}"><span class="home-chip-dot" aria-hidden="true"></span>${escapeHtml(c.text)}</span>`;
   }
 
-  // Party View opens in this tab (like Game Day): the mirror screen on a phone,
-  // the TV board elsewhere. Its Exit comes back to Home.
+  // Party View opens in this tab (like Game Day): the mirror screen on a phone once the numbers
+  // are drawn, the TV board elsewhere and while picking (the mirror has nothing to show yet).
+  // Its Exit comes back to Home.
   function openPartyView(g) {
-    SBS.go(SBS.ui.isPhone() ? { screen: 'mirror', id: g.id, from: 'home' } : { screen: 'tv', id: g.id, from: 'home' });
+    const locked = g.status === 'started' || g.status === 'finished';
+    SBS.go(SBS.ui.isPhone() && locked ? { screen: 'mirror', id: g.id, from: 'home' } : { screen: 'tv', id: g.id, from: 'home' });
   }
 
   // ---------- The ⋯ menu and the account menu ----------
