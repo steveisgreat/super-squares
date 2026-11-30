@@ -2529,6 +2529,7 @@ button.gdi-pts.is-trail { color: var(--muted); }
 .gdi-info-text b { color: var(--text-strong); margin-right: 6px; }
 @media (prefers-reduced-motion: reduce) { .gdi-info-dot { animation: none !important; } }
 
+
 /* ---- Join code card, share button (R22) ---- */
 .join-code { font-size: clamp(2rem, 11vw, 3rem); font-weight: 800; letter-spacing: 0.18em; padding-left: 0.18em; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .join-url { font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
@@ -4190,3 +4191,43 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
 .gd-big .fill-player-info .player-sub { font-size: var(--fs-md); margin-top: 0; }
 .gd-big .fill-player-dot { width: 12px; height: 12px; }
 .gd-big .fill-player-due { font-size: var(--fs-lg); }
+
+/* ---- Game Day on a sideways iPad (mock: docs/working/mockups/gameday-ipad-landscape.html) ----
+   The upright pieces in two columns: tiles 2 x 2, the info strip, the tabs and the open pane on the
+   left (only the pane scrolls), the grid on the right. The side stays 400 px on every iPad; a larger
+   one gives the extra room to the grid. No zoom: the side panel needs its CSS pixels. */
+.main.gd-phone.gd-big.gd-ipad-side { zoom: 1; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: none; margin: 0; padding: 12px 14px; }
+.gd-ipad-side > .pick-layout { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 400px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; gap: 14px; }
+.gd-ipad-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.gd-ipad-col > .board-head { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.gd-ipad-col > .gdi-info, .gd-ipad-col > .gd-tabs { flex: none; margin: 0; }
+.gd-ipad-panes { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.gd-ipad-panes > .card { margin: 0; }
+.gd-ipad-side .gd-ipad-board { margin: 0; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.gd-ipad-board .gd-board-holder { flex: none; width: 100%; }
+.gd-ipad-board .board-legend { flex: none; }
+/* Each play is about 90 px wide here: its name above its points, so neither is cut off. */
+.gd-ipad-side .sp-team:first-child { padding-right: 8px; }
+.gd-ipad-side .sp-team + .sp-team { padding-left: 8px; }
+.gd-ipad-side .sp-play { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 50px; padding: 3px 8px; }
+.gd-ipad-side .sp-play-label { font-size: var(--fs-xs); }
+/* Upright gets its size from a 1.3 zoom; sideways sets the larger sizes itself. The grid's names and
+   digits grow with the screen (fitNames still shrinks a long name). */
+.gd-ipad-side .gdi-tile { padding: 8px 6px; }
+.gd-ipad-side .gdi-tile .val { font-size: var(--fs-2xl); }
+.gd-ipad-side .gdi-tile .sub { font-size: var(--fs-xs); }
+.gd-ipad-side .gdi-tile .lbl { font-size: var(--fs-2xs); }
+.gd-ipad-side .gd-tab { font-size: var(--fs-lg); }
+.gd-ipad-board .cell .name-txt { font-size: clamp(0.85rem, 1.25vw, 1.15rem); }
+.gd-ipad-board .cell.head { font-size: clamp(1.1rem, 1.7vw, 1.5rem); }
+.gd-ipad-board .cell .badge { font-size: 0.55rem; height: 11px; }
+.gd-ipad-board .board-legend { font-size: var(--fs-sm); }
+/* Sideways header: one line, no status tag. The Quarter tile carries a pulsing live dot instead (it
+   already says Halftime and Final). */
+.topbar.gd-topbar-tablet.gd-topbar-side { min-height: 0; padding: 6px 16px; align-items: center; }
+.gd-topbar-side > .home-btn, .gd-topbar-side > .nav { align-self: center; }
+.gdi-tile.is-quarter.is-live .val::before {
+  content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-right: 0.3em; vertical-align: 0.14em; border-radius: 50%;
+  background: var(--live); box-shadow: 0 0 6px var(--live); animation: gdi-blink 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .gdi-tile.is-quarter.is-live .val::before { animation: none; } }
