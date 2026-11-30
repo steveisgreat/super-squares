@@ -99,7 +99,7 @@
       lastScore[g.id] = { a: n.a, b: n.b };
       line.style.setProperty('--gdi-digits', String(Math.max(1, String(n.a === null ? '' : n.a).length, String(n.b === null ? '' : n.b).length)));
     }
-    return { el: box, update };
+    return { el: box, update, balance };
   }
 
   // ---- Tiles 1 and 2: the quarter and clock, the scoring mode ----
