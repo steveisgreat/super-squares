@@ -580,9 +580,17 @@
     const sizes = names.map(n => {
       // 1 px off each: the browser rounds these. Height matters for two words in a short square.
       const room = n.parentElement.clientHeight;
-      // A name that just fills its square counts as too wide: the rounding can hide a cut letter.
-      const full = n.scrollWidth > n.clientWidth || n.clientWidth >= n.parentElement.clientWidth - 2;
-      const w = full ? (n.clientWidth - 1) / n.scrollWidth : 1;
+      // The text's own width against the room inside the name's padding: a name box as wide as its
+      // square reports no scroll overflow while CSS cuts the text with an ellipsis, so scrollWidth
+      // alone can miss it. 1 px spare: the browser rounds these.
+      const ncs = window.getComputedStyle(n);
+      const avail = n.clientWidth - parseFloat(ncs.paddingLeft) - parseFloat(ncs.paddingRight);
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      // The range is measured on screen (after a zoom or a running scale animation); the box is not.
+      const shown = n.getBoundingClientRect().width / (n.offsetWidth || 1) || 1;
+      const textW = Math.max(range.getBoundingClientRect().width / shown, n.scrollWidth - (n.clientWidth - avail));
+      const w = textW > avail - 1 ? (avail - 1) / textW : 1;
       const h = room && n.offsetHeight > room ? (room - 1) / n.offsetHeight : 1;
       if (!n.clientWidth || (w === 1 && h === 1)) return 0;
       const px = parseFloat(window.getComputedStyle(n).fontSize) * Math.min(w, h);

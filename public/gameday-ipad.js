@@ -190,6 +190,24 @@
     };
   }
 
+  // Who holds the square for the score now, and what the quarter would pay: { name, amount, q, final },
+  // { name: null } for an empty square, or null before kickoff and at halftime.
+  function winning(g) {
+    const n = now(g);
+    if (n.a === null || n.phase === 'half' || n.phase === 'pre') return null;
+    const final = n.phase === 'final';
+    const q = final ? 'final' : (n.period <= 3 ? 'q' + Math.max(n.period || 1, 1) : 'final');
+    let src = g;
+    if (!final) {
+      src = JSON.parse(JSON.stringify(g));
+      src.results = src.results || {};
+      src.results[q] = Object.assign({}, src.results[q], { a: n.a, b: n.b });
+    }
+    const r = GL.computeGame(src).results[q];
+    if (r.winnerName) return { name: r.winnerName, amount: GL.payoutAmount(r), q, final };
+    return r.pushed || r.needsDraw ? { name: null, q, final } : null;
+  }
+
   // The Live tab shows where who is winning moves with every score: the feed, a simulation, or a
   // host who keeps every score.
   function showsLiveTab(g) {
@@ -197,5 +215,5 @@
     return mode !== 'manual' || g.handScoring === 'every';
   }
 
-  SBS.gdIpad = { now, header, quarterTile, scoringTile, infoStrip, showsLiveTab };
+  SBS.gdIpad = { now, header, quarterTile, scoringTile, infoStrip, showsLiveTab, winning };
 })();
