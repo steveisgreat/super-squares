@@ -247,7 +247,8 @@ the menu. Browser check at 1194×834 and 1366×1024 (manual, live feed offline, 
 iPad both ways, laptop 1366 and 1920 and the TV unchanged. Not tried on a real iPad.
 The upright iPad's header matches (2026-11-30): one line, no status tag, the live dot in the
 Quarter tile. Its Board tab has a full-screen button in the grid's top-left corner: the grid and
-its key fill the screen (browser full screen where the iPad allows it) and stay live; the button,
+its key fill the screen under the score and quarter (browser full screen where the iPad allows it)
+and stay live; the button,
 Esc or leaving full screen brings the tabs back.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,

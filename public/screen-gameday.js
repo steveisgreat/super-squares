@@ -252,6 +252,8 @@
     // The header is one line with no status tag (the Quarter tile shows it), so the screen below gets
     // the height.
     const ipadHead = tablet ? SBS.gdIpad.header(game, (side) => scorePanel.type(side)) : null;
+    // The full-screen grid's own score and quarter line (upright iPad); kept current with the tiles.
+    let drawFullHead = null;
     if (ipadHead) {
       head.replaceChildren(ipadHead.el);
       bar.classList.add('gd-topbar-ipad');
@@ -394,6 +396,7 @@
       strip.querySelector('[data-v="mode"]').textContent = m.val;
       strip.querySelector('[data-v="modesub"]').textContent = m.sub;
       strip.querySelector('.is-mode').dataset.kind = m.kind;
+      if (drawFullHead) drawFullHead();
       const owing = SBS.players.playerSummaries(game).filter(p => p.owed > 0).length;
       strip.querySelector('[data-v="unpaidsub"]').textContent = owing ? `${owing} ${owing === 1 ? 'player owes' : 'players owe'}` : 'All paid';
     }
@@ -625,6 +628,20 @@
         fullBtn.type = 'button';
         boardCard.classList.add('has-full-btn');
         boardCard.appendChild(fullBtn);
+        // Above the full-screen grid: the score line (as in the header) and the quarter and clock.
+        // Tapping a number while the host keeps score leaves full screen and opens the typing sheet.
+        const fullHead = el('div', 'gd-full-head');
+        const fullScore = SBS.gdIpad.header(game, (side) => { setFull(false); scorePanel.type(side); });
+        const fullQ = el('div', 'gd-full-q');
+        fullHead.append(fullScore.el, fullQ);
+        boardCard.insertBefore(fullHead, boardCard.firstChild);
+        drawFullHead = () => {
+          fullScore.update(game);
+          const q = SBS.gdIpad.quarterTile(game);
+          fullQ.classList.toggle('is-live', !!q.live);
+          fullQ.innerHTML = `<b>${escapeHtml(q.val)}</b>${q.sub ? `<span>${escapeHtml(q.sub)}</span>` : ''}`;
+        };
+        drawFullHead();
         const syncFullBtn = () => {
           fullBtn.innerHTML = boardFull ? SBS.ui.MINIMIZE_ICON : SBS.ui.MAXIMIZE_ICON;
           fullBtn.setAttribute('aria-label', boardFull ? 'Exit full screen' : 'Show the grid full screen');
@@ -636,7 +653,8 @@
           boardHolder.style.maxWidth = '';
           const legendEl = boardCard.querySelector('.board-legend');
           const cs = getComputedStyle(boardCard);
-          const room = boardCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (legendEl ? legendEl.offsetHeight + parseFloat(getComputedStyle(legendEl).marginTop) : 0);
+          const room = boardCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (legendEl ? legendEl.offsetHeight + parseFloat(getComputedStyle(legendEl).marginTop) : 0)
+            - fullHead.offsetHeight - parseFloat(getComputedStyle(fullHead).marginBottom);
           const r = boardHolder.getBoundingClientRect();
           if (r.height - room > 0) boardHolder.style.maxWidth = Math.max(200, Math.floor(r.width - (r.height - room) - 2)) + 'px';
           fitTeamBadges(boardHolder);
@@ -653,6 +671,8 @@
           syncFullBtn();
           fullBtn.focus();
           if (on) {
+            drawFullHead();
+            fullScore.balance();
             fitFull();
             if (!SBS.ui.fullscreen.active() && SBS.ui.fullscreen.supported()) fsEntered = await SBS.ui.fullscreen.enter();
             fitFull();
@@ -670,7 +690,7 @@
         document.addEventListener('keydown', onKey);
         // Leaving the browser's full screen (a swipe, the system's own control) closes ours too.
         const stopFs = SBS.ui.fullscreen.onChange(() => {
-          if (fsEntered && !SBS.ui.fullscreen.active()) { fsEntered = false; setFull(false); } else fitFull();
+          if (fsEntered && !SBS.ui.fullscreen.active()) { fsEntered = false; setFull(false); } else { fullScore.balance(); fitFull(); }
         });
 
         let fitTimer = null;
