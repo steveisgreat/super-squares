@@ -1,4 +1,5 @@
-// Game Day on an upright iPad, grid locked (mock: docs/working/mockups/gameday-ipad-locked.html).
+// Game Day on an iPad (mocks: docs/working/mockups/gameday-ipad-locked.html upright,
+// gameday-ipad-landscape.html sideways).
 // The header carries the matchup, the score and the game status; four tiles show the quarter and
 // clock, the scoring mode, the pot and what is unpaid; one info strip under them always says the
 // most useful thing right now, colored by kind. screen-gameday.js places these pieces.
@@ -42,7 +43,10 @@
 
   // ---- Header: badge, score, score, badge; the status tag under them ----
   // onType(side) opens the score typing sheet; the numbers are buttons only while the host keeps score.
-  function header(game, onType) {
+  // opts.noStatus (a sideways iPad): no status tag, so the header is one line; the Quarter tile shows
+  // a live dot instead (quarterTile's live), and already says Halftime and Final.
+  function header(game, onType, opts) {
+    const noStatus = !!(opts && opts.noStatus);
     const box = el('div', 'gdi-match');
     const line = el('div', 'gdi-scoreline badge-fit');
     const pts = {};
@@ -59,7 +63,8 @@
       el('span', 'gdi-team is-b', teamBadge(game, 'B', { logoSize: 22, cls: 'team-badge-sm' })));
     const tag = el('span', 'gdi-status');
     tag.setAttribute('role', 'status');
-    box.append(line, tag);
+    box.append(line);
+    if (!noStatus) box.append(tag);
 
     // The dash sits in the middle of the bar: both pills take the wider one's width, and both
     // numbers the wider score's width (a 2-digit score against a 1-digit one stays balanced).
@@ -114,7 +119,7 @@
       const when = SBS.ui.formatKickoffTime(g.kickoffTime);
       return { val: 'Pregame', sub: when || 'Not started' };
     }
-    return { val: n.period >= 5 ? 'OT' : 'Q' + n.period, sub: gameTime(g, n) };
+    return { val: n.period >= 5 ? 'OT' : 'Q' + n.period, sub: gameTime(g, n), live: true };
   }
   // The time to show under the quarter: the game clock when a feed gives one (its last reading
   // while the host holds the score or the feed is down), else the kickoff time.

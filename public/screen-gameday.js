@@ -227,7 +227,11 @@
     // An upright tablet (under 1024 px) gets the phone's layout below the bar, scaled up (.gd-big).
     // Turning it sideways draws the screen again in the wide layout, and back.
     const tabletUpright = tablet && !window.matchMedia('(min-width: 1024px)').matches;
-    const phoneLayout = phone || tabletUpright;
+    // A tablet turned sideways (mock: docs/working/mockups/gameday-ipad-landscape.html) builds the
+    // same pieces as upright, then sets them in two columns: the tiles, info strip and tabs on the
+    // left, the grid always in view on the right (so there is no Board tab).
+    const tabletSide = tablet && !tabletUpright;
+    const phoneLayout = phone || tablet;
     if (tablet) {
       const turnQuery = window.matchMedia('(min-width: 1024px)');
       const turned = () => { if (turnQuery.matches === tabletUpright) reopen(); };
@@ -243,12 +247,15 @@
       `${teamBadge(game, 'A', { logoSize: 20, cls: 'team-badge-sm' })}<span class="vs-sep">vs</span>${teamBadge(game, 'B', { logoSize: 20, cls: 'team-badge-sm' })}`);
     head.append(match, el('div', 'gd-meta', headerMeta));
     bar.replaceChild(head, bar.querySelector('h1'));
-    // An upright iPad (mock: docs/working/mockups/gameday-ipad-locked.html): the score and the game
-    // status sit between the team badges, and tapping a number types it while the host keeps score.
-    const ipadHead = tabletUpright ? SBS.gdIpad.header(game, (side) => scorePanel.type(side)) : null;
+    // An iPad, either way up (mocks: docs/working/mockups/gameday-ipad-locked.html, -landscape.html):
+    // the score and the game status sit between the team badges, and tapping a number types it while the host keeps score.
+    // Sideways, the header is one line with no status tag (the Quarter tile shows it), so the screen
+    // below gets the height.
+    const ipadHead = tablet ? SBS.gdIpad.header(game, (side) => scorePanel.type(side), { noStatus: tabletSide }) : null;
     if (ipadHead) {
       head.replaceChildren(ipadHead.el);
       bar.classList.add('gd-topbar-ipad');
+      if (tabletSide) bar.classList.add('gd-topbar-side');
     }
     const nav = bar.querySelector('.nav');
 
@@ -335,7 +342,7 @@
       nav.append(editBtn, partyBtn, connectBtn);
     }
     app.appendChild(bar);
-    const main = el('div', 'main' + (phoneLayout ? ' gd-phone' : '') + (tabletUpright ? ' gd-big' : ''));
+    const main = el('div', 'main' + (phoneLayout ? ' gd-phone' : '') + (tablet ? ' gd-big' : '') + (tabletSide ? ' gd-ipad-side' : ''));
     app.appendChild(main);
 
     const computed = computeGame(game);
@@ -344,7 +351,7 @@
     const strip = el('div', 'board-head');
     const filled = game.squares.filter(s => s).length;
     const unpaidNow = unpaidTotal(game);
-    strip.innerHTML = tabletUpright ? `
+    strip.innerHTML = tablet ? `
       <div class="board-stat gdi-tile is-quarter"><span class="val" data-v="q"></span><span class="sub" data-v="qsub"></span><span class="lbl">Quarter</span></div>
       <div class="board-stat gdi-tile is-mode"><span class="val"><span class="gdi-dot" aria-hidden="true"></span><span data-v="mode"></span></span><span class="sub" data-v="modesub"></span><span class="lbl">Scoring</span></div>
       <label class="board-stat gdi-tile is-pot"><span class="val pot-line">$<input type="number" id="pot-input" class="val-input" min="0" step="1" value="${Math.round(computed.pot)}" aria-label="Total pot"></span><span class="sub">${isPotEdited ? 'Edited' : `${filled} × ${money(game.squarePrice)}`}</span><span class="lbl">Total pot</span></label>
@@ -357,7 +364,7 @@
     `;
     main.appendChild(strip);
     strip.querySelector('#unpaid-stat').addEventListener('click', () => showPlayers());
-    if (tabletUpright) strip.querySelector('#unpaid-stat').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPlayers(); } });
+    if (tablet) strip.querySelector('#unpaid-stat').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showPlayers(); } });
     // The box is as wide as the number in it, so the "$" sits against it.
     const stripPot = strip.querySelector('#pot-input');
     const sizeStripPot = () => { stripPot.style.width = Math.max(1, stripPot.value.length) + 'ch'; };
@@ -368,7 +375,7 @@
     function drawStrip() {
       const sold = strip.querySelector('[data-v="sold"]');
       if (sold) sold.textContent = String(game.squares.filter(sq => sq).length);
-      if (tabletUpright) drawIpadTiles();
+      if (tablet) drawIpadTiles();
       const unpaid = unpaidTotal(game);
       strip.querySelector('[data-v="unpaid"]').textContent = money(unpaid);
       strip.querySelector('#unpaid-stat').classList.toggle('warn', unpaid > 0);
@@ -380,6 +387,10 @@
       const q = SBS.gdIpad.quarterTile(game);
       strip.querySelector('[data-v="q"]').textContent = q.val;
       strip.querySelector('[data-v="qsub"]').textContent = q.sub;
+      // Sideways the header has no status tag: a live dot here says the game is on.
+      const qTile = strip.querySelector('.is-quarter');
+      qTile.classList.toggle('is-live', tabletSide && !!q.live);
+      qTile.setAttribute('aria-label', `Quarter: ${q.val}${q.sub ? ', ' + q.sub : ''}${tabletSide && q.live ? ', live' : ''}`);
       const m = SBS.gdIpad.scoringTile(game);
       strip.querySelector('[data-v="mode"]').textContent = m.val;
       strip.querySelector('[data-v="modesub"]').textContent = m.sub;
@@ -440,7 +451,7 @@
     // Phone: the strip, then tabs; each tab shows one panel. Wide: the strip tops the side panel.
     // An upright iPad has its info strip there instead, always shown, and keeps its header and tiles
     // current from the same calls.
-    const liveStrip = tabletUpright ? SBS.gdIpad.infoStrip() : SBS.scorePanel.liveStrip();
+    const liveStrip = tablet ? SBS.gdIpad.infoStrip() : SBS.scorePanel.liveStrip();
     const updateLiveStrip = () => {
       liveStrip.update(game);
       if (ipadHead) { ipadHead.update(game); drawStrip(); }
@@ -464,12 +475,12 @@
     // host keeps every score (computeLiveHighlight checks, decision 031).
     const liveOf = () => window.GameLogic.computeLiveHighlight(game);
     function drawBoard(c) {
-      SBS.board.renderFullBoard(boardHolder, game, c, liveOf(), { zoom: true, liveBar: tabletUpright ? 'none' : 'live' });
+      SBS.board.renderFullBoard(boardHolder, game, c, liveOf(), { zoom: true, liveBar: tablet ? 'none' : 'live' });
       fitTeamBadges(boardHolder);
       SBS.board.fitNames(boardHolder);
     }
-    SBS.board.renderFullBoard(boardHolder, game, computed, liveOf(), { zoom: true, liveBar: tabletUpright ? 'none' : 'live' });
-    boardCard.appendChild(SBS.board.legend({ won: true, corners: true, unpaid: true, live: tabletUpright }));
+    SBS.board.renderFullBoard(boardHolder, game, computed, liveOf(), { zoom: true, liveBar: tablet ? 'none' : 'live' });
+    boardCard.appendChild(SBS.board.legend({ won: true, corners: true, unpaid: true, live: tablet }));
 
     // ---- Results panel ----
     const resultsCard = el('div', 'card gd-results');
@@ -478,7 +489,7 @@
     const scorePanel = SBS.scorePanel.create({
       quarters: false,
       liveNote: false, // the live strip sits above the tabs
-      numbers: tabletUpright ? false : undefined, // an upright iPad shows the score in its header
+      numbers: tablet ? false : undefined, // an iPad shows the score in its header
       // The winner the server drew: spin for it here at once, as the TV does on its next poll.
       onDrawn: (g) => {
         const info = g.results && g.results.final && g.results.final.autoResolve;
@@ -522,9 +533,9 @@
     players.draw();
     // The Unpaid tile opens the Players tab (set once the tabs exist).
     let showPlayers = () => {};
-    // An upright iPad shows Live only where who is winning moves with each score (the feed, a
+    // An iPad shows Live only where who is winning moves with each score (the feed, a
     // simulation, or a host keeping every score).
-    const liveTab = !tabletUpright || SBS.gdIpad.showsLiveTab(game);
+    const liveTab = !tablet || SBS.gdIpad.showsLiveTab(game);
     if (phoneLayout) {
       if (liveTab) layout.appendChild(livePane);
       drawLive();
@@ -534,9 +545,11 @@
       const panels = { score: resultsCard, board: boardCard, live: livePane, players: playersCard };
       const names = { score: 'Score', board: 'Board', live: 'Live', players: 'Players', helpers: 'Helpers' };
       const order = liveTab ? ['score', 'board', 'live', 'players'] : ['score', 'board', 'players'];
-      // An upright iPad has room for a fifth tab: Helpers, as on the wide panel.
+      // Sideways, the grid has its own column: no Board tab.
+      if (tabletSide) order.splice(order.indexOf('board'), 1);
+      // An iPad has room for a fifth tab: Helpers, as on the wide panel.
       let helpersTab = null;
-      if (tabletUpright) {
+      if (tablet) {
         helpersTab = SBS.helpers.tab(game);
         panels.helpers = el('div', 'card gd-helpers-pane');
         panels.helpers.appendChild(helpersTab.el);
@@ -546,7 +559,7 @@
       const mode = window.GameLogic.scoringMode(game);
       let tab = SBS.gamedayTab && SBS.gamedayTab.id === game.id && order.includes(SBS.gamedayTab.tab)
         ? SBS.gamedayTab.tab
-        : (mode === 'manual' ? 'score' : 'board');
+        : (mode === 'manual' || tabletSide ? 'score' : 'board');
       const tabEls = {};
       order.forEach(k => {
         const t = el('button', 'gd-tab', names[k]);
@@ -586,7 +599,7 @@
       }
       select(tab, false);
       // The Unpaid tile: on an upright iPad, straight to the players who owe.
-      showPlayers = () => { if (tabletUpright) players.setFilter('owes'); select('players', true); };
+      showPlayers = () => { if (tablet) players.setFilter('owes'); select('players', true); };
       // An upright iPad's Board tab: the grid narrows until the whole page fits the screen, so the
       // board and its key show without scrolling.
       function fitBoardHeight() {
@@ -604,6 +617,37 @@
         window.addEventListener('resize', fitSoon);
         SBS.onLeaveScreen(() => window.removeEventListener('resize', fitSoon));
         fitSoon();
+      }
+
+      // Sideways: the tiles, info strip, tabs and the open tab's pane on the left (only the pane
+      // scrolls); the grid on the right, as large as the column's height allows.
+      if (tabletSide) {
+        const sideCol = el('div', 'gd-ipad-col');
+        const paneBox = el('div', 'gd-ipad-panes');
+        order.forEach(k => paneBox.appendChild(panels[k]));
+        sideCol.append(strip, liveStrip.el, tabBar, paneBox);
+        boardCard.classList.add('gd-ipad-board');
+        layout.replaceChildren(sideCol, boardCard);
+        app.classList.add('fit-screen');
+        // The square grid narrows until it and its key fit the column's height.
+        const fitSideBoard = () => {
+          if (!boardHolder.isConnected) return;
+          boardHolder.style.maxWidth = '';
+          const legendEl = boardCard.querySelector('.board-legend');
+          const cs = getComputedStyle(boardCard);
+          const room = boardCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (legendEl ? legendEl.offsetHeight + parseFloat(getComputedStyle(legendEl).marginTop) : 0);
+          const r = boardHolder.getBoundingClientRect();
+          const over = r.height - room;
+          if (over > 0) boardHolder.style.maxWidth = Math.max(200, Math.floor(r.width - over - 2)) + 'px';
+          fitTeamBadges(boardHolder);
+          SBS.board.fitNames(boardHolder);
+        };
+        let sideTimer = null;
+        const fitSideSoon = () => { clearTimeout(sideTimer); sideTimer = setTimeout(fitSideBoard, 100); };
+        window.addEventListener('resize', fitSideSoon);
+        SBS.onLeaveScreen(() => { window.removeEventListener('resize', fitSideSoon); app.classList.remove('fit-screen'); });
+        requestAnimationFrame(fitSideBoard);
+        fitSideSoon(); // again once fonts and team pills have settled
       }
 
     }

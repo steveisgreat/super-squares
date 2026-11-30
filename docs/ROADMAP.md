@@ -237,6 +237,14 @@ iPad: fill the grid by tapping squares; a table board with scoring and players i
 panel. Laptop: the same wide layouts plus paste-a-list of players, keyboard scoring
 shortcuts and "Present on the TV" over HDMI (TV view full screen on the second display).
 *Done:* browser check at 1180×820, 1366 and 1920 px.
+iPad turned sideways (2026-11-30, mock `docs/working/mockups/gameday-ipad-landscape.html`): Game Day
+uses the upright iPad's pieces in two columns. The header is one line, the score with no status tag: the
+Quarter tile shows a pulsing live dot and already says Halftime and Final. The Quarter, Scoring,
+Total pot and Unpaid tiles (2 × 2), the info strip and the Score, Live, Players and Helpers tabs sit
+in a 400 px side panel whose pane alone scrolls; the upright grid fills the rest, always in view, so
+there is no Board tab. A larger iPad gives its extra width to the grid. Party View and Edit stay in
+the menu. Browser check at 1194×834 and 1366×1024 (manual, live feed offline, final), turning the
+iPad both ways, laptop 1366 and 1920 and the TV unchanged. Not tried on a real iPad.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,
 from "What's in the room?" on a phone). Not tried with real AirPlay or Cast yet.
