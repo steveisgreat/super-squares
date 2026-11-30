@@ -824,13 +824,25 @@
   // space and could downgrade independently — team A staying "Los Angeles
   // Rams" while team B next to it shrinks to "LAR". Group wraps by their
   // immediate parent so a sibling pair like that is judged as one unit: if
-  // either side needs to shrink, both do, at the same step.
+  // either side needs to shrink, both do, at the same step. A wrap with one
+  // team's badge alone, nested deeper than its pair (the score pad's team
+  // columns), joins the nearest container holding both teams (groupOf).
   const FIT_SLACK_PX = 4;
   function fitTeamBadges(root) {
     const wraps = Array.from((root || document).querySelectorAll('.badge-fit'));
     const groups = new Map();
+    // A wrap holding one team's badge alone (the score pad's team columns) joins the nearest
+    // container, up to four levels, that holds both teams; one holding both keeps its parent.
+    const groupOf = (wrap) => {
+      if (wrap.querySelectorAll('.team-badge').length !== 1) return wrap.parentElement || wrap;
+      let node = wrap.parentElement;
+      for (let i = 0; node && i < 4; i++, node = node.parentElement) {
+        if (node.querySelectorAll('.team-badge').length > 1) return node;
+      }
+      return wrap.parentElement || wrap;
+    };
     wraps.forEach(wrap => {
-      const key = wrap.parentElement || wrap;
+      const key = groupOf(wrap);
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(wrap);
     });
