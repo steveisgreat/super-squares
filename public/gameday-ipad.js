@@ -1,7 +1,7 @@
 // Game Day on an iPad (mocks: docs/working/mockups/gameday-ipad-locked.html upright,
 // gameday-ipad-landscape.html sideways).
-// The header carries the matchup, the score and the game status; four tiles show the quarter and
-// clock, the scoring mode, the pot and what is unpaid; one info strip under them always says the
+// The header carries the matchup and the score on one line; four tiles show the quarter and clock
+// (with a live dot while the game is on), the scoring mode, the pot and what is unpaid; one info strip under them always says the
 // most useful thing right now, colored by kind. screen-gameday.js places these pieces.
 (function () {
   'use strict';
@@ -41,12 +41,11 @@
   // The last score each board showed, so a score that went up bumps even across a full redraw.
   const lastScore = {};
 
-  // ---- Header: badge, score, score, badge; the status tag under them ----
+  // ---- Header: badge, score, score, badge, on one line ----
+  // No status tag: the Quarter tile shows a live dot (quarterTile's live) and already says Halftime
+  // and Final, so the screen below gets the height.
   // onType(side) opens the score typing sheet; the numbers are buttons only while the host keeps score.
-  // opts.noStatus (a sideways iPad): no status tag, so the header is one line; the Quarter tile shows
-  // a live dot instead (quarterTile's live), and already says Halftime and Final.
-  function header(game, onType, opts) {
-    const noStatus = !!(opts && opts.noStatus);
+  function header(game, onType) {
     const box = el('div', 'gdi-match');
     const line = el('div', 'gdi-scoreline badge-fit');
     const pts = {};
@@ -61,10 +60,7 @@
       el('span', 'gdi-team is-a', teamBadge(game, 'A', { logoSize: 22, cls: 'team-badge-sm' })),
       mk('a'), el('span', 'gdi-dash', '–'), mk('b'),
       el('span', 'gdi-team is-b', teamBadge(game, 'B', { logoSize: 22, cls: 'team-badge-sm' })));
-    const tag = el('span', 'gdi-status');
-    tag.setAttribute('role', 'status');
     box.append(line);
-    if (!noStatus) box.append(tag);
 
     // The dash sits in the middle of the bar: both pills take the wider one's width, and both
     // numbers the wider score's width (a 2-digit score against a 1-digit one stays balanced).
@@ -102,10 +98,6 @@
       });
       lastScore[g.id] = { a: n.a, b: n.b };
       line.style.setProperty('--gdi-digits', String(Math.max(1, String(n.a === null ? '' : n.a).length, String(n.b === null ? '' : n.b).length)));
-      const words = { pre: '', live: 'LIVE', half: 'HALFTIME', final: 'FINAL' };
-      tag.className = 'gdi-status is-' + n.phase;
-      tag.innerHTML = n.phase === 'live' ? '<i aria-hidden="true"></i>LIVE' : words[n.phase];
-      tag.hidden = !words[n.phase];
     }
     return { el: box, update };
   }
