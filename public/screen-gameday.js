@@ -649,6 +649,23 @@
         // Tapping a number while the host keeps score leaves full screen and opens the typing sheet.
         const fullHead = el('div', 'gd-full-head');
         const fullScore = SBS.gdIpad.header(game, (side) => { setFull(false); scorePanel.type(side); });
+        // Its pills are fitted here (fitFullBadges), not by the page-wide fitTeamBadges, which checks
+        // only whether the whole line overflows and would undo this on a resize.
+        fullScore.el.querySelector('.gdi-scoreline').classList.remove('badge-fit');
+        // Both pills switch to the short names if either full name is cut, then drop the logos.
+        const fitFullBadges = () => {
+          const bs = Array.from(fullHead.querySelectorAll('.team-badge'));
+          bs.forEach(b => b.classList.remove('mode-abbr', 'mode-nologo'));
+          const cut = () => bs.some(b => b.scrollWidth > b.clientWidth + 1);
+          if (cut()) bs.forEach(b => b.classList.add('mode-abbr'));
+          if (cut()) bs.forEach(b => b.classList.add('mode-nologo'));
+        };
+        // A team font that arrives late is wider than its fallback: fit the pills again.
+        if (document.fonts && document.fonts.addEventListener) {
+          const onFonts = () => { if (boardFull) fitFullBadges(); };
+          document.fonts.addEventListener('loadingdone', onFonts);
+          SBS.onLeaveScreen(() => document.fonts.removeEventListener('loadingdone', onFonts));
+        }
         const fullQ = el('div', 'gd-full-q');
         // Sideways the column beside the grid has room for more (styles.css shows it only there): who
         // is winning now, each quarter's result and payout, and the info strip's message.
@@ -716,6 +733,7 @@
             const r = boardHolder.getBoundingClientRect();
             if (r.height - room > 0) boardHolder.style.maxWidth = Math.max(200, Math.floor(r.width - (r.height - room) - 2)) + 'px';
           }
+          fitFullBadges();
           fitTeamBadges(boardHolder);
           SBS.board.fitNames(boardHolder);
         };

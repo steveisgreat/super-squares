@@ -4272,13 +4272,19 @@ body.gd-board-open .main.gd-phone.gd-big { zoom: 1; }
 .gd-ipad-board.gd-board-full .gd-full-head { grid-column: 1; grid-row: 1 / 3; align-self: center; margin: 0; padding: 0; gap: 18px; }
 .gd-ipad-board.gd-board-full .gd-board-holder { grid-column: 2; grid-row: 1; }
 .gd-ipad-board.gd-board-full .board-legend { grid-column: 2; grid-row: 2; margin: 0; }
-.gd-ipad-board.gd-board-full .gdi-scoreline { grid-template-columns: auto auto auto; grid-template-areas: "ta ta ta" "pa d pb" "tb tb tb"; justify-content: center; row-gap: 14px; }
-.gd-ipad-board.gd-board-full .gdi-scoreline > .gdi-team.is-a { grid-area: ta; justify-content: center; }
+/* A scoreboard: each team's pill with its own score beside it, one row per team (no dash). */
+.gd-ipad-board.gd-board-full .gdi-scoreline { grid-template-columns: auto auto; justify-content: space-between; grid-template-areas: "ta pa" "tb pb"; align-items: center; column-gap: 14px; row-gap: 10px; }
+.gd-ipad-board.gd-board-full .gdi-scoreline > .gdi-team.is-a { grid-area: ta; justify-content: flex-start; }
 .gd-ipad-board.gd-board-full .gdi-scoreline > :nth-child(2) { grid-area: pa; }
-.gd-ipad-board.gd-board-full .gdi-scoreline > :nth-child(3) { grid-area: d; }
+.gd-ipad-board.gd-board-full .gdi-scoreline > :nth-child(3) { display: none; }
 .gd-ipad-board.gd-board-full .gdi-scoreline > :nth-child(4) { grid-area: pb; }
-.gd-ipad-board.gd-board-full .gdi-scoreline > .gdi-team.is-b { grid-area: tb; justify-content: center; }
-.gd-ipad-board.gd-board-full .gd-full-head button.gdi-pts { font-size: 4rem; }
+.gd-ipad-board.gd-board-full .gdi-scoreline > .gdi-team.is-b { grid-area: tb; justify-content: flex-start; }
+.gd-ipad-board.gd-board-full .gd-full-head button.gdi-pts { font-size: 2.8rem; text-align: right; }
+/* Each pill is as wide as its own name (not the header's shared width), a step smaller than the
+   header's; a name too wide for the column widens the score line, and fitTeamBadges then shows the
+   short names. */
+.gd-ipad-board.gd-board-full .gd-full-head .gdi-scoreline .gdi-team, .gd-ipad-board.gd-board-full .gd-full-head .gdi-scoreline .team-badge { font-size: var(--fs-lg); }
+.gd-ipad-board.gd-board-full .gdi-scoreline .team-badge { min-width: 0 !important; max-width: none; justify-content: flex-start; }
 /* Sideways the grid fills its width; fitWide sets its aspect ratio (--gd-ar), so squares can be
    wider than tall and long names fit. */
 .gd-big .gd-ipad-board .board-table { aspect-ratio: var(--gd-ar, 1); }
