@@ -249,13 +249,12 @@
     bar.replaceChild(head, bar.querySelector('h1'));
     // An iPad, either way up (mocks: docs/working/mockups/gameday-ipad-locked.html, -landscape.html):
     // the score and the game status sit between the team badges, and tapping a number types it while the host keeps score.
-    // Sideways, the header is one line with no status tag (the Quarter tile shows it), so the screen
-    // below gets the height.
-    const ipadHead = tablet ? SBS.gdIpad.header(game, (side) => scorePanel.type(side), { noStatus: tabletSide }) : null;
+    // The header is one line with no status tag (the Quarter tile shows it), so the screen below gets
+    // the height.
+    const ipadHead = tablet ? SBS.gdIpad.header(game, (side) => scorePanel.type(side)) : null;
     if (ipadHead) {
       head.replaceChildren(ipadHead.el);
       bar.classList.add('gd-topbar-ipad');
-      if (tabletSide) bar.classList.add('gd-topbar-side');
     }
     const nav = bar.querySelector('.nav');
 
@@ -387,10 +386,10 @@
       const q = SBS.gdIpad.quarterTile(game);
       strip.querySelector('[data-v="q"]').textContent = q.val;
       strip.querySelector('[data-v="qsub"]').textContent = q.sub;
-      // Sideways the header has no status tag: a live dot here says the game is on.
+      // The header has no status tag: a live dot here says the game is on.
       const qTile = strip.querySelector('.is-quarter');
-      qTile.classList.toggle('is-live', tabletSide && !!q.live);
-      qTile.setAttribute('aria-label', `Quarter: ${q.val}${q.sub ? ', ' + q.sub : ''}${tabletSide && q.live ? ', live' : ''}`);
+      qTile.classList.toggle('is-live', !!q.live);
+      qTile.setAttribute('aria-label', `Quarter: ${q.val}${q.sub ? ', ' + q.sub : ''}${q.live ? ', live' : ''}`);
       const m = SBS.gdIpad.scoringTile(game);
       strip.querySelector('[data-v="mode"]').textContent = m.val;
       strip.querySelector('[data-v="modesub"]').textContent = m.sub;

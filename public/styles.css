@@ -2450,9 +2450,10 @@ button.gd-tab[aria-selected="true"] { color: var(--accent); border-bottom-color:
 
 /* ---- Game Day on an upright iPad (gameday-ipad.js) ---- */
 /* Home and the menu sit in the top corners; the matchup, score and status fill the middle. */
-.topbar.gd-topbar-ipad { align-items: start; padding: 10px 16px 8px; min-height: 0; }
-.gd-topbar-ipad > .home-btn, .gd-topbar-ipad > .nav { align-self: start; }
-.gd-topbar-ipad .gd-head { align-self: center; }
+/* One line, both ways up: no status tag (the Quarter tile carries a live dot), so the screen below
+   gets the height. */
+.topbar.gd-topbar-tablet.gd-topbar-ipad { align-items: center; padding: 6px 16px; min-height: 0; }
+.gd-topbar-ipad > .home-btn, .gd-topbar-ipad > .nav, .gd-topbar-ipad .gd-head { align-self: center; }
 .gdi-match { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
 /* Equal outer columns keep the dash on the bar's center line; gameday-ipad.js gives both pills the
    wider one's width and both numbers the wider score's width. */
@@ -2474,14 +2475,8 @@ button.gdi-pts.is-trail { color: var(--muted); }
 /* A score that just changed, from the feed or a tap. */
 .gdi-bump { animation: gdi-bump 0.7s ease-out; }
 @keyframes gdi-bump { 0% { color: var(--q-win); transform: scale(1.4); text-shadow: 0 0 14px rgba(var(--q-win-rgb), 0.7); } 100% { transform: scale(1); } }
-.gdi-status { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--r-pill); font-size: var(--fs-2xs); font-weight: 700; letter-spacing: 0.12em; --c: var(--muted); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); }
-.gdi-status[hidden] { display: none; }
-.gdi-status.is-live { --c: var(--live); }
-.gdi-status.is-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); animation: gdi-blink 1.4s ease-in-out infinite; }
-.gdi-status.is-half { --c: var(--warn); }
-.gdi-status.is-final { --c: var(--text-strong); }
 @keyframes gdi-blink { 50% { opacity: 0.25; } }
-@media (prefers-reduced-motion: reduce) { .gdi-bump, .gdi-status.is-live i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gdi-bump { animation: none; } }
 /* The Score tab while the host keeps score: the pad and the Quarters list fit the screen. Two plays
    to a row, End and "Make this the final score" side by side, tighter quarter rows. */
 .main.gd-phone.gd-big { padding-top: 8px; padding-bottom: 12px; }
@@ -4222,10 +4217,8 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
 .gd-ipad-board .cell.head { font-size: clamp(1.1rem, 1.7vw, 1.5rem); }
 .gd-ipad-board .cell .badge { font-size: 0.55rem; height: 11px; }
 .gd-ipad-board .board-legend { font-size: var(--fs-sm); }
-/* Sideways header: one line, no status tag. The Quarter tile carries a pulsing live dot instead (it
-   already says Halftime and Final). */
-.topbar.gd-topbar-tablet.gd-topbar-side { min-height: 0; padding: 6px 16px; align-items: center; }
-.gd-topbar-side > .home-btn, .gd-topbar-side > .nav { align-self: center; }
+/* The Quarter tile's pulsing live dot, in place of a status tag in the header (it already says
+   Halftime and Final). */
 .gdi-tile.is-quarter.is-live .val::before {
   content: ''; display: inline-block; width: 0.42em; height: 0.42em; margin-right: 0.3em; vertical-align: 0.14em; border-radius: 50%;
   background: var(--live); box-shadow: 0 0 6px var(--live); animation: gdi-blink 1.4s ease-in-out infinite;

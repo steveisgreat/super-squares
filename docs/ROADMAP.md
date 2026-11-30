@@ -245,6 +245,8 @@ in a 400 px side panel whose pane alone scrolls; the upright grid fills the rest
 there is no Board tab. A larger iPad gives its extra width to the grid. Party View and Edit stay in
 the menu. Browser check at 1194×834 and 1366×1024 (manual, live feed offline, final), turning the
 iPad both ways, laptop 1366 and 1920 and the TV unchanged. Not tried on a real iPad.
+The upright iPad's header matches (2026-11-30): one line, no status tag, the live dot in the
+Quarter tile.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,
 from "What's in the room?" on a phone). Not tried with real AirPlay or Cast yet.
