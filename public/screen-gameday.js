@@ -557,6 +557,20 @@
       // An upright iPad's grid can fill the screen (below); fitBoardHeight leaves it alone then.
       let boardFull = false;
       let refitSide = null; // sideways: fits the grid back into its column after full screen
+      // Sideways the grid fills the width it is given and the height `room`: its squares may be wider
+      // than tall (up to 1.5 times), so long names get the room (--gd-ar is the grid's aspect ratio).
+      // If even that is too tall, it narrows.
+      function fitWide(room) {
+        const table = boardHolder.querySelector('.board-table');
+        if (!table) return;
+        boardCard.style.setProperty('--gd-ar', '1');
+        const t = table.getBoundingClientRect();
+        const extra = boardHolder.getBoundingClientRect().height - t.height; // the team bar and digits above
+        const ar = Math.min(1.5, Math.max(1, t.width / Math.max(100, room - extra)));
+        boardCard.style.setProperty('--gd-ar', ar.toFixed(4));
+        const r = boardHolder.getBoundingClientRect();
+        if (r.height > room + 1) boardHolder.style.maxWidth = Math.max(200, Math.floor(r.width - (r.height - room) * ar - 2)) + 'px';
+      }
       let fsEntered = false;
       if (tablet) {
         helpersTab = SBS.helpers.tab(game);
@@ -636,13 +650,46 @@
         const fullHead = el('div', 'gd-full-head');
         const fullScore = SBS.gdIpad.header(game, (side) => { setFull(false); scorePanel.type(side); });
         const fullQ = el('div', 'gd-full-q');
-        fullHead.append(fullScore.el, fullQ);
+        // Sideways the column beside the grid has room for more (styles.css shows it only there): who
+        // is winning now, each quarter's result and payout, and the info strip's message.
+        const fullExtra = el('div', 'gd-full-extra');
+        const fullWin = el('div', 'gd-full-win');
+        const fullQs = el('ul', 'gd-full-qs');
+        const fullInfo = SBS.gdIpad.infoStrip();
+        fullExtra.append(fullWin, fullQs, fullInfo.el);
+        fullHead.append(fullScore.el, fullQ, fullExtra);
         boardCard.insertBefore(fullHead, boardCard.firstChild);
         drawFullHead = () => {
           fullScore.update(game);
           const q = SBS.gdIpad.quarterTile(game);
           fullQ.classList.toggle('is-live', !!q.live);
           fullQ.innerHTML = `<b>${escapeHtml(q.val)}</b>${q.sub ? `<span>${escapeHtml(q.sub)}</span>` : ''}`;
+          const GLx = window.GameLogic;
+          const w = SBS.gdIpad.winning(game);
+          fullWin.hidden = !w;
+          if (w) {
+            const qWord = w.q === 'final' ? 'The Final' : w.q.toUpperCase();
+            fullWin.innerHTML = `<span>${w.final ? 'Winner' : 'Winning now'}</span><b>${escapeHtml(w.name || 'Empty square')}</b>`
+              + (w.name ? `<em>${w.final ? 'wins' : 'would win'} ${escapeHtml(money(w.amount))}</em>` : `<em>${escapeHtml(qWord)} would roll over</em>`);
+          }
+          const c = computeGame(game);
+          const pays = payoutStatus(game);
+          let pending = true;
+          fullQs.innerHTML = GLx.QUARTERS.map(qk => {
+            const r = c.results[qk];
+            const scored = r.a !== null && r.b !== null;
+            const lbl = qk === 'final' ? 'Final' : qk.toUpperCase();
+            let who = '';
+            let cls = '';
+            if (scored && r.pushed) { who = 'Push'; cls = ' is-push'; }
+            else if (scored && r.winnerName) who = r.winnerName;
+            else if (!scored && pending && game.status === 'started') { who = 'In play'; cls = ' is-dim'; pending = false; }
+            else if (!scored) cls = ' is-dim';
+            const amt = scored && r.winnerName ? GLx.payoutAmount(r) : r.amount;
+            const paid = pays[qk] && pays[qk].state === 'paid';
+            return `<li class="${cls.trim()}"><span class="q">${lbl}</span><span class="s">${scored ? `${r.a}–${r.b}` : '–'}</span><span class="w">${escapeHtml(who)}</span><span class="a">${Number.isFinite(amt) ? escapeHtml(money(amt)) : ''}${paid ? ' ✓' : ''}</span></li>`;
+          }).join('');
+          fullInfo.update(game);
         };
         drawFullHead();
         const syncFullBtn = () => {
@@ -651,7 +698,7 @@
           fullBtn.title = boardFull ? 'Exit full screen' : 'Full screen';
         };
         // The grid narrows until it and its key fit the screen's height. Sideways it takes the
-        // screen's height and the score and quarter get the room left of it (at least 320 px).
+        // screen's height and all the width but a 300 px column on its left for the score and quarter.
         const fitFull = () => {
           if (!boardFull) return;
           boardHolder.style.maxWidth = '';
@@ -660,12 +707,10 @@
           const legendH = legendEl ? legendEl.offsetHeight + parseFloat(getComputedStyle(legendEl).marginTop) : 0;
           const roomH = boardCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - legendH;
           if (tabletSide) {
-            const rowGap = parseFloat(cs.rowGap) || 0;
-            const room = roomH - rowGap;
-            const w = Math.max(200, Math.min(room, boardCard.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 320));
+            const room = roomH - (parseFloat(cs.rowGap) || 0);
+            const w = Math.max(200, boardCard.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (parseFloat(cs.columnGap) || 0) - 300);
             boardCard.style.setProperty('--gd-full-w', w + 'px');
-            const h = boardHolder.getBoundingClientRect().height;
-            if (h > room) boardCard.style.setProperty('--gd-full-w', Math.max(200, Math.floor(w - (h - room) - 2)) + 'px');
+            fitWide(room);
           } else {
             const room = roomH - fullHead.offsetHeight - parseFloat(getComputedStyle(fullHead).marginBottom);
             const r = boardHolder.getBoundingClientRect();
@@ -731,16 +776,14 @@
         boardCard.classList.add('gd-ipad-board');
         layout.replaceChildren(sideCol, boardCard);
         app.classList.add('fit-screen');
-        // The square grid narrows until it and its key fit the column's height.
+        // The grid fills the column: its full width, and the height left over by its key.
         const fitSideBoard = () => {
           if (!boardHolder.isConnected || boardFull) return;
           boardHolder.style.maxWidth = '';
           const legendEl = boardCard.querySelector('.board-legend');
           const cs = getComputedStyle(boardCard);
           const room = boardCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (legendEl ? legendEl.offsetHeight + parseFloat(getComputedStyle(legendEl).marginTop) : 0);
-          const r = boardHolder.getBoundingClientRect();
-          const over = r.height - room;
-          if (over > 0) boardHolder.style.maxWidth = Math.max(200, Math.floor(r.width - over - 2)) + 'px';
+          fitWide(room);
           fitTeamBadges(boardHolder);
           SBS.board.fitNames(boardHolder);
         };

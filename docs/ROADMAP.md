@@ -250,7 +250,13 @@ Quarter tile. Its Board tab has a full-screen button in the grid's top-left corn
 its key fill the screen under the score and quarter (browser full screen where the iPad allows it)
 and stay live; the button,
 Esc or leaving full screen brings the tabs back. Sideways has the same button on its grid: full
-screen puts the score and quarter to the left of a grid as tall as the screen.
+screen puts the score and quarter to the left of a grid as tall as the screen, with who is winning
+now, each quarter's result and payout, and the info strip under them. Sideways the grid fills its
+column's width (squares up to 1.5 times wider than tall) so long names fit; names are sized from the
+text's own width, which the old check missed when the name box was as wide as its square. The
+full-screen button keeps its own colors after a tap (the global button hover had painted it solid).
+On an 11-inch iPad an 11-letter name is still cut in the two-column view at the 10 px floor; full
+screen fits it.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,
 from "What's in the room?" on a phone). Not tried with real AirPlay or Cast yet.
