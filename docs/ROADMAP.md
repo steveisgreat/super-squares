@@ -249,7 +249,8 @@ The upright iPad's header matches (2026-11-30): one line, no status tag, the liv
 Quarter tile. Its Board tab has a full-screen button in the grid's top-left corner: the grid and
 its key fill the screen under the score and quarter (browser full screen where the iPad allows it)
 and stay live; the button,
-Esc or leaving full screen brings the tabs back.
+Esc or leaving full screen brings the tabs back. Sideways has the same button on its grid: full
+screen puts the score and quarter to the left of a grid as tall as the screen.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,
 from "What's in the room?" on a phone). Not tried with real AirPlay or Cast yet.
