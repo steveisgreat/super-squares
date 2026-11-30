@@ -556,6 +556,7 @@
       let helpersTab = null;
       // An upright iPad's grid can fill the screen (below); fitBoardHeight leaves it alone then.
       let boardFull = false;
+      let refitSide = null; // sideways: fits the grid back into its column after full screen
       let fsEntered = false;
       if (tablet) {
         helpersTab = SBS.helpers.tab(game);
@@ -619,16 +620,18 @@
         const w = boardHolder.getBoundingClientRect().width;
         boardHolder.style.maxWidth = Math.max(200, Math.floor((w - over - 2) / zoom)) + 'px';
       }
-      // An upright iPad's Board tab: a button in the grid's empty top-left corner fills the screen
-      // with the grid and its key (and asks for the browser's full screen where the iPad allows it).
-      // The same button, Esc, or leaving the browser's full screen brings the tabs back. Polls keep
-      // drawing into the same grid, so it stays live.
-      if (tabletUpright) {
+      // An iPad's grid (upright on the Board tab, sideways in its column): a button in the grid's
+      // empty top-left corner fills the screen with the grid and its key, with the score and quarter
+      // above it upright or beside it sideways (and asks for the browser's full screen where the
+      // iPad allows it). The same button, Esc, or leaving the browser's full screen brings the
+      // screen back. Polls keep drawing into the same grid, so it stays live.
+      if (tablet) {
         const fullBtn = el('button', 'gd-full-btn');
         fullBtn.type = 'button';
         boardCard.classList.add('has-full-btn');
         boardCard.appendChild(fullBtn);
-        // Above the full-screen grid: the score line (as in the header) and the quarter and clock.
+        // Above (upright) or beside (sideways) the full-screen grid: the score line (as in the header)
+        // and the quarter and clock.
         // Tapping a number while the host keeps score leaves full screen and opens the typing sheet.
         const fullHead = el('div', 'gd-full-head');
         const fullScore = SBS.gdIpad.header(game, (side) => { setFull(false); scorePanel.type(side); });
@@ -647,16 +650,27 @@
           fullBtn.setAttribute('aria-label', boardFull ? 'Exit full screen' : 'Show the grid full screen');
           fullBtn.title = boardFull ? 'Exit full screen' : 'Full screen';
         };
-        // The grid narrows until it and its key fit the screen's height.
+        // The grid narrows until it and its key fit the screen's height. Sideways it takes the
+        // screen's height and the score and quarter get the room left of it (at least 320 px).
         const fitFull = () => {
           if (!boardFull) return;
           boardHolder.style.maxWidth = '';
           const legendEl = boardCard.querySelector('.board-legend');
           const cs = getComputedStyle(boardCard);
-          const room = boardCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (legendEl ? legendEl.offsetHeight + parseFloat(getComputedStyle(legendEl).marginTop) : 0)
-            - fullHead.offsetHeight - parseFloat(getComputedStyle(fullHead).marginBottom);
-          const r = boardHolder.getBoundingClientRect();
-          if (r.height - room > 0) boardHolder.style.maxWidth = Math.max(200, Math.floor(r.width - (r.height - room) - 2)) + 'px';
+          const legendH = legendEl ? legendEl.offsetHeight + parseFloat(getComputedStyle(legendEl).marginTop) : 0;
+          const roomH = boardCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - legendH;
+          if (tabletSide) {
+            const rowGap = parseFloat(cs.rowGap) || 0;
+            const room = roomH - rowGap;
+            const w = Math.max(200, Math.min(room, boardCard.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 320));
+            boardCard.style.setProperty('--gd-full-w', w + 'px');
+            const h = boardHolder.getBoundingClientRect().height;
+            if (h > room) boardCard.style.setProperty('--gd-full-w', Math.max(200, Math.floor(w - (h - room) - 2)) + 'px');
+          } else {
+            const room = roomH - fullHead.offsetHeight - parseFloat(getComputedStyle(fullHead).marginBottom);
+            const r = boardHolder.getBoundingClientRect();
+            if (r.height - room > 0) boardHolder.style.maxWidth = Math.max(200, Math.floor(r.width - (r.height - room) - 2)) + 'px';
+          }
           fitTeamBadges(boardHolder);
           SBS.board.fitNames(boardHolder);
         };
@@ -679,7 +693,8 @@
           } else {
             if (fsEntered && SBS.ui.fullscreen.active()) await SBS.ui.fullscreen.exit();
             fsEntered = false;
-            fitBoardHeight();
+            boardCard.style.removeProperty('--gd-full-w');
+            if (refitSide) refitSide(); else fitBoardHeight();
             fitTeamBadges(boardHolder);
             SBS.board.fitNames(boardHolder);
           }
@@ -718,7 +733,7 @@
         app.classList.add('fit-screen');
         // The square grid narrows until it and its key fit the column's height.
         const fitSideBoard = () => {
-          if (!boardHolder.isConnected) return;
+          if (!boardHolder.isConnected || boardFull) return;
           boardHolder.style.maxWidth = '';
           const legendEl = boardCard.querySelector('.board-legend');
           const cs = getComputedStyle(boardCard);
@@ -733,6 +748,7 @@
         const fitSideSoon = () => { clearTimeout(sideTimer); sideTimer = setTimeout(fitSideBoard, 100); };
         window.addEventListener('resize', fitSideSoon);
         SBS.onLeaveScreen(() => { window.removeEventListener('resize', fitSideSoon); app.classList.remove('fit-screen'); });
+        refitSide = fitSideBoard;
         requestAnimationFrame(fitSideBoard);
         fitSideSoon(); // again once fonts and team pills have settled
       }
