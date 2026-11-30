@@ -1017,6 +1017,8 @@
   const CHEVRON_ICON = ic('<path d="M9 6l6 6l-6 6"/>');
   const PASTE_ICON = ic('<path d="M19 8h-14"/><path d="M5 12h9"/><path d="M11 16h-6"/><path d="M15 16h6"/><path d="M18 13v6"/>');
   const CLOSE_ICON = ic('<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>');
+  // Tabler outline "arrows-minimize" (MIT), the pair to MAXIMIZE_ICON.
+  const MINIMIZE_ICON = ic('<path d="M5 9l4 0l0 -4"/><path d="M3 3l6 6"/><path d="M5 15l4 0l0 4"/><path d="M3 21l6 -6"/><path d="M19 9l-4 0l0 -4"/><path d="M15 9l6 -6"/><path d="M19 15l-4 0l0 4"/><path d="M15 15l6 6"/>');
 
   // The one way a dialog closes: an X in its top-right corner (no Done or Close button).
   // Pins the X to `box` and leaves room for it beside the title.
@@ -1164,6 +1166,6 @@
     formatKickoffTime, kickoffNotice,
     teamMeta, teamStyle, applyTeamColors, resetTeamColors, teamLogoTag,
     legalLinks, teamColor, teamEdge, readableTextColor, teamBadge, fitTeamBadges, teamAbbr, shadeColor,
-    MAXIMIZE_ICON, MENU_ICON, COPY_ICON, PRINT_ICON, QR_ICON, CHEVRON_ICON, PASTE_ICON, CLOSE_ICON, addCloseX
+    MAXIMIZE_ICON, MINIMIZE_ICON, MENU_ICON, COPY_ICON, PRINT_ICON, QR_ICON, CHEVRON_ICON, PASTE_ICON, CLOSE_ICON, addCloseX
   };
 })();

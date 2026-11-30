@@ -4224,3 +4224,26 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
   background: var(--live); box-shadow: 0 0 6px var(--live); animation: gdi-blink 1.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) { .gdi-tile.is-quarter.is-live .val::before { animation: none; } }
+
+/* ---- An upright iPad's grid, full screen (the Board tab's corner button) ----
+   The board card covers the screen; the rest of the page stays underneath. The page's 1.3 zoom is
+   dropped meanwhile so the card measures in screen pixels; names and digits size from the screen. */
+.gd-full-btn { position: absolute; top: 10px; left: 10px; z-index: 2; width: 36px; height: 36px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: var(--r-md); background: var(--panel2); color: var(--accent); border: 1px solid var(--border-strong); box-shadow: none; }
+.gd-full-btn svg { width: 20px; height: 20px; }
+@media (hover: hover) { .gd-full-btn:hover { background: var(--panel3); } }
+.gd-big .card.has-full-btn { position: relative; }
+body.gd-board-open { overflow: hidden; }
+body.gd-board-open .main.gd-phone.gd-big { zoom: 1; }
+.gd-big .card.gd-board-full {
+  position: fixed; inset: 0; z-index: 900; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--bg);
+  display: flex; flex-direction: column; justify-content: center;
+  padding: max(14px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+}
+.gd-board-full .gd-full-btn { top: max(14px, env(safe-area-inset-top, 0px)); left: max(14px, env(safe-area-inset-left, 0px)); width: 44px; height: 44px; }
+.gd-board-full .gd-full-btn svg { width: 24px; height: 24px; }
+.gd-board-full .gd-board-holder { flex: none; width: 100%; }
+.gd-board-full .board-legend { flex: none; font-size: var(--fs-md); }
+.gd-big .gd-board-full .cell .name-txt { font-size: clamp(0.8rem, 2.1vmin, 1.4rem); }
+.gd-big .gd-board-full .cell.head { font-size: clamp(1rem, 3.4vmin, 2.2rem); }
+.gd-big .gd-board-full .cell .badge { font-size: 0.6rem; height: 12px; padding: 0 2px; }
+
