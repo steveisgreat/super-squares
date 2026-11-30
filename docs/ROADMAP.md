@@ -261,6 +261,17 @@ full-screen button keeps its own colors after a tap (the global button hover had
 On an 11-inch iPad an 11-letter name is still cut in the two-column view at the 10 px floor; full
 screen fits it.
 
+Phones (2026-11-30, mock `docs/working/mockups/gameday-phone.html`): Game Day on a phone uses the
+iPad's parts at phone size (no zoom). Upright: the one-line score header (short names; on a 320 px
+phone without logos), the four tiles in one row, the info strip, Score / Board / Live / Players
+tabs, the iPad grid with pinch to zoom, and full screen with the score above the grid and who is
+winning and the quarters under it. Sideways: the iPad's two columns with a 300 px side panel (260 on
+a small phone), no page scrolling, and the iPad's sideways full screen with a 210 px score column.
+Helpers is in the phone's menu. Each play is one row on a phone. Team pills now also shorten when
+one spills out of its line on the left, and the iPad header's shared pill width no longer holds a
+shortened pill wide. Browser check: iPhone 14 and iPhone SE both ways up, turning the phone, iPad,
+laptop and TV unchanged. Not tried on a real phone.
+
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,
 from "What's in the room?" on a phone). Not tried with real AirPlay or Cast yet.
 For AirPlay (iPhone) or Cast / Smart View (Android) with no second device: a landscape

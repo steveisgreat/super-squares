@@ -74,6 +74,9 @@
     let balanceTimer = null;
     const balanceSoon = () => { clearTimeout(balanceTimer); balanceTimer = setTimeout(balance, 200); };
     window.addEventListener('resize', balanceSoon);
+    // fitTeamBadges clears the shared width while it measures: set it again for the new names.
+    const refitted = () => { if (!line.isConnected) { document.removeEventListener('sbs:badges-fitted', refitted); return; } requestAnimationFrame(balance); };
+    document.addEventListener('sbs:badges-fitted', refitted);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', balanceSoon);
     requestAnimationFrame(balance);
 

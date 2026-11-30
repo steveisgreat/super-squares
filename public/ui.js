@@ -849,8 +849,19 @@
     groups.forEach(group => {
       const badges = group.flatMap(wrap => Array.from(wrap.querySelectorAll('.team-badge')));
       if (!badges.length) return;
-      badges.forEach(b => b.classList.remove('mode-abbr', 'mode-nologo'));
-      const overflows = () => group.some(wrap => wrap.scrollWidth > wrap.clientWidth + FIT_SLACK_PX);
+      // A shared width set by the iPad's header (gameday-ipad.js balance) would hold a badge wide
+      // after it shrinks: measure without it; the header sets it again (sbs:badges-fitted).
+      badges.forEach(b => { b.classList.remove('mode-abbr', 'mode-nologo'); b.style.minWidth = ''; });
+      // scrollWidth misses a badge that spills out on the left (one right-aligned toward the middle,
+      // as in a phone's header score line), so a badge outside its wrap's box counts too.
+      const spills = (wrap) => {
+        const w = wrap.getBoundingClientRect();
+        return Array.from(wrap.querySelectorAll('.team-badge')).some(b => {
+          const r = b.getBoundingClientRect();
+          return r.width > 0 && (r.left < w.left - FIT_SLACK_PX || r.right > w.right + FIT_SLACK_PX);
+        });
+      };
+      const overflows = () => group.some(wrap => wrap.scrollWidth > wrap.clientWidth + FIT_SLACK_PX || spills(wrap));
       if (overflows()) {
         badges.forEach(b => b.classList.add('mode-abbr'));
       }
@@ -858,6 +869,7 @@
         badges.forEach(b => b.classList.add('mode-nologo'));
       }
     });
+    document.dispatchEvent(new Event('sbs:badges-fitted'));
   }
 
   let fitResizeTimer = null;
@@ -1029,6 +1041,8 @@
   const CHEVRON_ICON = ic('<path d="M9 6l6 6l-6 6"/>');
   const PASTE_ICON = ic('<path d="M19 8h-14"/><path d="M5 12h9"/><path d="M11 16h-6"/><path d="M15 16h6"/><path d="M18 13v6"/>');
   const CLOSE_ICON = ic('<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>');
+  // Tabler outline "user-plus" (MIT), for Helpers in a phone's Game Day menu.
+  const HELPERS_ICON = ic('<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M16 19h6"/><path d="M19 16v6"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4"/>');
   // Tabler outline "arrows-minimize" (MIT), the pair to MAXIMIZE_ICON.
   const MINIMIZE_ICON = ic('<path d="M5 9l4 0l0 -4"/><path d="M3 3l6 6"/><path d="M5 15l4 0l0 4"/><path d="M3 21l6 -6"/><path d="M19 9l-4 0l0 -4"/><path d="M15 9l6 -6"/><path d="M19 15l-4 0l0 4"/><path d="M15 15l6 6"/>');
 
@@ -1178,6 +1192,6 @@
     formatKickoffTime, kickoffNotice,
     teamMeta, teamStyle, applyTeamColors, resetTeamColors, teamLogoTag,
     legalLinks, teamColor, teamEdge, readableTextColor, teamBadge, fitTeamBadges, teamAbbr, shadeColor,
-    MAXIMIZE_ICON, MINIMIZE_ICON, MENU_ICON, COPY_ICON, PRINT_ICON, QR_ICON, CHEVRON_ICON, PASTE_ICON, CLOSE_ICON, addCloseX
+    MAXIMIZE_ICON, MINIMIZE_ICON, HELPERS_ICON, MENU_ICON, COPY_ICON, PRINT_ICON, QR_ICON, CHEVRON_ICON, PASTE_ICON, CLOSE_ICON, addCloseX
   };
 })();

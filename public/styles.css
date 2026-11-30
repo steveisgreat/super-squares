@@ -2438,7 +2438,7 @@ button.gd-tab[aria-selected="true"] { color: var(--accent); border-bottom-color:
 .gd-live-strip[hidden], .gd-phone .pick-layout > [hidden] { display: none; }
 .gd-phone .pick-layout { display: block; }
 /* An upright tablet uses the phone layout, scaled up so it fills the screen like a big phone. */
-.main.gd-phone.gd-big { zoom: 1.3; }
+.main.gd-phone.gd-big:not(.gd-ph) { zoom: 1.3; } /* not a phone: it has the iPad's parts at its own size */
 .gd-phone .card { padding: 10px; }
 /* The 10x10 grid and its axis numbers fit a 360 px viewport: no minimum cell width. */
 .gd-phone .board-table { grid-template-columns: repeat(11, minmax(0, 1fr)); }
@@ -4307,4 +4307,81 @@ body.gd-board-open .main.gd-phone.gd-big { zoom: 1; }
 .gd-full-qs li.is-push .w { color: var(--warn); }
 .gd-full-qs li.is-dim .w { color: var(--muted); font-weight: 500; }
 .gd-full-extra .gdi-info { margin: 0; font-size: var(--fs-sm); text-align: left; }
+
+/* ---- Game Day on a phone (mock: docs/working/mockups/gameday-phone.html) ----
+   The iPad's parts (.gd-big) at phone size (.gd-ph, no zoom): upright as the upright iPad, sideways in
+   the sideways iPad's two columns with a narrower side panel. */
+#app.gd-fit { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+#app.gd-fit .main { flex: 1 1 0; min-height: 0; }
+.topbar.gd-topbar-phone.gd-topbar-ipad { min-height: 0; padding: 4px 8px; align-items: center; }
+.gd-topbar-phone.gd-topbar-ipad .gdi-scoreline { gap: 8px; }
+.gd-topbar-phone.gd-topbar-ipad button.gdi-pts { font-size: var(--fs-2xl); }
+.main.gd-ph { padding-left: 8px; padding-right: 8px; }
+/* A small phone (an iPhone SE is 320 px upright): the header's score, the tiles' values and the
+   tabs a step smaller, so all four tabs and both teams fit. */
+@media (max-width: 360px) {
+  .topbar.gd-topbar-phone.gd-topbar-ipad { gap: 4px; padding-left: 6px; padding-right: 6px; }
+  .gd-topbar-phone.gd-topbar-ipad .gdi-scoreline { gap: 4px; }
+  .gd-topbar-phone.gd-topbar-ipad button.gdi-pts { font-size: var(--fs-xl); }
+  .gd-ph .gdi-tile .val { font-size: 0.82rem; }
+  .gd-ph .gd-tabs .gd-tab { font-size: var(--fs-sm); padding: 0 2px; }
+}
+.gd-ph .gdi-tile { padding: 5px 3px; }
+.gd-ph .gdi-tile .val { font-size: var(--fs-md); white-space: nowrap; }
+.gd-ph .gdi-tile .sub { font-size: var(--fs-3xs); }
+.gd-ph .gdi-info { font-size: var(--fs-xs); padding: 6px 9px; gap: 8px; }
+.gd-ph .gdi-info-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gd-ph button.gd-full-btn { width: 32px; height: 32px; top: 6px; left: 6px; }
+.gd-ph button.gd-full-btn svg { width: 17px; height: 17px; }
+/* Sideways: the side panel is 300 px (260 on a small phone); the tiles are one row of values. */
+.main.gd-phone.gd-big.gd-ph.gd-ipad-side { padding: 6px 8px; }
+.gd-ph.gd-ipad-side > .pick-layout { grid-template-columns: 300px minmax(0, 1fr); gap: 8px; }
+@media (max-width: 700px) { .gd-ph.gd-ipad-side > .pick-layout { grid-template-columns: 260px minmax(0, 1fr); } }
+.gd-ph .gd-ipad-col { gap: 6px; }
+.gd-ph .gd-ipad-col > .board-head { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.gd-ph.gd-ipad-side .gdi-tile { min-height: 0; padding: 3px 2px; }
+.gd-ph.gd-ipad-side .gdi-tile .val { font-size: var(--fs-sm); }
+.gd-ph.gd-ipad-side .gdi-tile .sub { display: none; }
+.gd-ph.gd-ipad-side .gdi-tile .lbl { font-size: 0.5rem; }
+.gd-ph.gd-ipad-side .gd-tab { font-size: var(--fs-sm); min-height: 34px; }
+.gd-ph.gd-ipad-side .card { padding: 8px; }
+/* Each play is a row, its name left and its points right (two across don't fit a phone). */
+.gd-ph .sp-plays { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.gd-ph .sp-play { flex-direction: row; justify-content: space-between; align-items: center; min-height: 38px; padding: 0 10px; }
+.gd-ph .sp-play-label { font-size: var(--fs-xs); white-space: nowrap; }
+.gd-ph.gd-ipad-side .sp-play { min-height: 32px; padding: 0 8px; }
+.gd-ph.gd-ipad-side .sp-play-label { font-size: var(--fs-2xs); }
+.gd-ph.gd-ipad-side .gd-ipad-board { padding: 4px 6px; }
+.gd-big .gd-ph .gd-ipad-board .board-table, .gd-ph .gd-ipad-board .board-table { gap: 1px; }
+.gd-big.gd-ph .gd-ipad-board .cell .name-txt { font-size: var(--fs-2xs); }
+.gd-big.gd-ph .gd-ipad-board .cell.head { font-size: var(--fs-sm); }
+.gd-ph .gd-ipad-board .board-legend { font-size: var(--fs-3xs); gap: 2px 10px; }
+.gd-ph.gd-ipad-side button.gd-full-btn { top: 4px; left: 4px; }
+/* Sideways a phone's squares are too short for the $ tag over the name: the red dashed ring alone
+   marks a square not paid (the key says so). */
+.gd-big.gd-ph.gd-ipad-side .cell.is-unpaid::before { display: none; }
+/* Full screen. Upright: the score and quarter above the grid, who is winning and the quarters under
+   it. Sideways: a 210 px column for the score, without the info strip. */
+.gd-ph .card.gd-board-full { padding: 10px; }
+.gd-ph:not(.gd-ipad-side) .card.gd-board-full { justify-content: flex-start; overflow-y: auto; padding-top: 56px; }
+.gd-ph .gd-board-full .gd-full-head { padding-inline: 44px; margin-bottom: 8px; gap: 4px; }
+.gd-ph .gd-board-full .gd-full-head button.gdi-pts { font-size: var(--fs-3xl); }
+.gd-ph .gd-board-full .gd-full-head .gdi-scoreline .gdi-team, .gd-ph .gd-board-full .gd-full-head .gdi-scoreline .team-badge { font-size: var(--fs-md); }
+.gd-ph .gd-full-q { font-size: var(--fs-sm); }
+.gd-ph .gd-full-q b { font-size: var(--fs-xl); }
+.gd-ph .gd-board-full button.gd-full-btn { width: 40px; height: 40px; top: max(10px, env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); }
+.gd-ph .gd-board-full > .gd-full-extra { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.gd-ph .gd-full-win { padding: 5px 10px; }
+.gd-ph .gd-full-win b { font-size: var(--fs-lg); }
+.gd-ph .gd-full-qs { font-size: var(--fs-sm); }
+.gd-ph .gd-full-qs li { padding: 3px 2px; grid-template-columns: 2.6rem 3.2rem minmax(0, 1fr) auto; }
+.gd-ph .gd-full-extra .gdi-info { font-size: var(--fs-2xs); }
+.gd-ph.gd-ipad-side .gd-ipad-board.gd-board-full { column-gap: 12px; padding: 8px 10px; }
+.gd-ph.gd-ipad-side .gd-board-full .gd-full-head { padding: 0; gap: 8px; margin-top: 40px; }
+.gd-ph.gd-ipad-side .gd-board-full .gd-full-head button.gdi-pts { font-size: var(--fs-2xl); }
+.gd-ph.gd-ipad-side .gd-board-full .gd-full-head .gdi-scoreline .gdi-team, .gd-ph.gd-ipad-side .gd-board-full .gd-full-head .gdi-scoreline .team-badge { font-size: var(--fs-sm); }
+.gd-ph.gd-ipad-side .gd-full-extra { gap: 6px; }
+.gd-ph.gd-ipad-side .gd-full-extra .gdi-info { display: none; }
+.gd-ph.gd-ipad-side .gd-full-qs { font-size: var(--fs-xs); }
+.gd-ph.gd-ipad-side .gd-full-win b { font-size: var(--fs-md); }
 
