@@ -280,7 +280,11 @@ One square style on every grid (2026-12-01, Steve's pick from mocks, "D2.3c"): p
 Party View / the TV and mirror all draw hairline seams, neutral squares, an 8% wash of the player's color behind a
 regular-weight name in that color, and a thin red dashed border on a square not paid (no $ tag; it replaces the
 1 px player-color edge the picking grid had for a day). The guest pick board and squares manager share the seams
-and open squares. Browser check: iPad both ways up, iPhone 14
+and open squares. Every iPhone grid marks a won quarter with corner chips (Q1 top-left, Q2 top-right, Q3
+bottom-left, Final bottom-right) instead of a Q1 tag: Game Day on a phone either way up and its full screen, and
+Party View and mirror on a phone (7 px chips on a phone on its side); iPads, laptops and the TV keep the tags. Every grid's key fits in two lines (checked from the iPhone SE
+to 1920 px): picking's key wraps "Not paid yet" under a one-line tap hint (hints shortened); Game Day's key on a
+phone is smaller, says "Won" for "Won a quarter", and "Not paid" on an SE-sized screen. Browser check: iPad both ways up, iPhone 14
 both ways up, laptop 1366 and 1920, TV at 1920, mirror on a sideways phone. Not tried on a real iPad, phone or TV.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,

@@ -776,8 +776,9 @@
       owedStat.classList.toggle('clickable', owed > 0);
       if (owed > 0) { owedStat.setAttribute('role', 'button'); owedStat.tabIndex = 0; owedStat.setAttribute('aria-label', `Still owed ${money(owed)}. See who owes`); owedStat.title = 'See who owes'; }
       else { owedStat.removeAttribute('role'); owedStat.removeAttribute('tabindex'); owedStat.removeAttribute('aria-label'); owedStat.removeAttribute('title'); }
-      boardFoot.querySelector('.board-hint').textContent = manualSelecting ? 'Tap more squares, or tap a picked one to undo.'
-        : tapToClaim && !full ? 'Tap an open square to claim it, or a name to see who has it.' : 'Tap a name to see who has it.';
+      // Short enough for one line on an iPhone SE, so the key stays within two lines.
+      boardFoot.querySelector('.board-hint').textContent = manualSelecting ? 'Tap squares to pick. Tap again to undo.'
+        : tapToClaim && !full ? 'Tap an open square to claim it.' : 'Tap a name to see who has it.';
       addSec.classList.toggle('is-full', full && !manualSelecting);
       fullNote.classList.toggle('hidden', !full || manualSelecting);
       lockSec.classList.toggle('is-ready', full);

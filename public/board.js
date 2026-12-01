@@ -624,14 +624,15 @@
     const o = opts || {};
     const item = (cls, chip, words) => `<span class="lg ${cls}"><span class="legend-chip ${chip}" aria-hidden="true"></span>${words}</span>`;
     const parts = [];
-    if (o.won) parts.push(item('lg-won', 'is-won', 'Won a quarter'));
+    // Where the corner chips show (an iPhone), "Won" is enough: the chips after it name the quarter.
+    if (o.won) parts.push(item('lg-won', 'is-won', o.corners ? '<span class="lg-long">Won a quarter</span><span class="lg-short">Won</span>' : 'Won a quarter'));
     if (o.corners) {
       [['1', 'Q1'], ['2', 'Q2'], ['3', 'Q3'], ['4', 'Final']].forEach(([n, words]) => parts.push(item('lg-corner', `is-corner c${n}`, words)));
       parts.push(item('lg-corner', 'is-corner c1 is-push', 'Push'));
     }
     if (o.live) parts.push(item('lg-live', 'is-live', 'Winning now'));
     if (o.live) parts.push(item('lg-near', 'is-near', 'One score away'));
-    if (o.unpaid) parts.push(item('lg-unpaid', '', 'Not paid yet'));
+    if (o.unpaid) parts.push(item('lg-unpaid', '', o.corners ? '<span class="lg-long">Not paid yet</span><span class="lg-short">Not paid</span>' : 'Not paid yet'));
     const box = document.createElement('div');
     box.className = 'board-legend';
     box.innerHTML = parts.join('');
