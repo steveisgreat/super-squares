@@ -273,11 +273,9 @@ shortened pill wide. Browser check: iPhone 14 and iPhone SE both ways up, turnin
 laptop and TV unchanged. Not tried on a real phone.
 Picking on a phone or iPad (2026-12-01): the page's layout stays, but its grid is now Game Day's
 (solid player colors, dark empty squares, the same lines and unpaid ring; sideways on an iPad it fills
-the board's column with squares up to 1.5 times wider, no longer the Party View glass). The grid has
-Game Day's full-screen button: the grid and its key fill the screen with the matchup and Sold, Open,
-Pot and Still owed above it (upright) or in a column beside it (sideways). A name opens its square
-over it; an open square leaves full screen for the panel, except a phone's pick under way, whose
-banner shows there. Laptops keep the Party View grid. Browser check: iPad both ways up, iPhone 14
+the board's column with squares up to 1.5 times wider, no longer the Party View glass). Laptops keep
+the Party View grid. The grid had Game Day's full-screen button for a day; Steve had it removed
+(2026-12-01), so picking has no expand mode. Browser check: iPad both ways up, iPhone 14
 both ways up, laptop 1366 and 1920 unchanged, TV unchanged. Not tried on a real iPad or phone.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,
