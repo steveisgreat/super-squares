@@ -4392,11 +4392,6 @@ body.gd-board-open .main.gd-phone.gd-big { zoom: 1; }
 .pick-grid-wrap { position: relative; width: 100%; margin-inline: auto; }
 .board-card.gd-big .board-table { aspect-ratio: var(--gd-ar, 1); }
 .pick-fill .board-card.gd-big .cell.selected:not(.head) { background: var(--pick-color, var(--accent)); }
-/* A claimed square's edge: 1 px of the player's own color at full strength (the fill is a blend).
-   The red dashed ring of a square not paid draws over it. Game Day's grid has no edge. */
-.pick-fill .board-card.gd-big .cell.filled { box-shadow: inset 0 0 0 1px var(--who, var(--muted)); }
-.pick-fill .board-card.gd-big .cell.filled.is-tappable:hover { box-shadow: inset 0 0 0 2px var(--accent); }
-.pick-fill .board-card.gd-big .board-legend .legend-chip { border-width: 1px; }
 /* An upright iPad: Game Day's sizes there come from its 1.3 zoom, which the picking page doesn't have. */
 .pick-fill:not(.is-wide) .board-card.gd-ipad-board .cell .name-txt { font-size: 1.05rem; }
 .pick-fill:not(.is-wide) .board-card.gd-ipad-board .cell.head { font-size: 1.3rem; }
@@ -4405,3 +4400,40 @@ body.gd-board-open .main.gd-phone.gd-big { zoom: 1; }
   .pick-fill.is-wide > .board-card.gd-big { height: 0; min-height: 100%; overflow: hidden; }
   .pick-fill.is-wide > .board-card.gd-big .pick-grid-wrap { flex: none; }
 }
+
+/* ==========================================================================
+   One square style on every grid (style D2.3c, chosen 2026-12-01)
+   Picking, Game Day, Party View / the TV and mirror mode all draw their squares this way: hairline
+   seams, neutral squares, a faint 8% wash of the player's color behind a regular-weight name in
+   that color, and a thin red dashed border on a square not paid (no $ tag). Each screen keeps its
+   own sizes, team bars and highlights (won a quarter, winning now, one score away, a push).
+   #app outranks the screens' own grid rules, so this block is the one place the look lives.
+   ========================================================================== */
+#app {
+  --sq-cell: var(--panel);
+  --sq-line: color-mix(in srgb, var(--muted) 20%, var(--panel));
+  --sq-head: color-mix(in srgb, var(--panel) 60%, #000);
+}
+#app .board-table { gap: 1px; padding: 0; background: var(--sq-line); border: 1px solid var(--sq-line); }
+#app .board-table .cell { background: var(--sq-cell); border: 0; border-radius: 0; box-shadow: none; text-shadow: none; }
+#app .board-table .cell.head, #app .board-table .cell.head.corner { background: var(--sq-head); color: var(--accent); text-shadow: none; }
+#app .board-table .cell.head.pending, #app .board-table .cell.head.drawing { color: var(--muted); }
+#app .board-table .cell.filled { background: color-mix(in srgb, var(--who, var(--muted)) 8%, var(--sq-cell)); }
+#app .board-table .cell .name-txt { color: color-mix(in srgb, var(--who, var(--text)) 85%, var(--text-strong)); font-weight: 500; text-shadow: none; }
+#app .board-table .cell.live-winner .name-txt { font-weight: 700; }
+/* Not paid: a thin red dashed border, no $ tag. */
+#app .board-table .cell.is-unpaid { outline: 1px dashed var(--unpaid); outline-offset: -1px; }
+#app .board-table .cell.is-unpaid::before { content: none; }
+/* Won a quarter: a gold frame (the dashes step inside it when not paid). A push: a faint orange wash. */
+#app .board-table .cell.winner { background: color-mix(in srgb, var(--q-win) 8%, var(--sq-cell)); box-shadow: inset 0 0 0 2px var(--q-win); animation: none; }
+#app .board-table .cell.is-unpaid.winner { outline-offset: -3px; }
+#app .board-table .cell.pushed { background: color-mix(in srgb, #ff9f43 10%, var(--sq-cell)); }
+/* Picking: the pick color, and the ring a tap target shows on hover. */
+#app .board-table .cell.selected { background: var(--pick-color, var(--accent)); }
+#app .board-table .cell.empty-pick:not(.selected):hover { box-shadow: inset 0 0 0 2px var(--pick-color, var(--accent)); }
+#app .board-table .cell.is-tappable:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+/* Every key's "not paid" swatch matches. */
+#app .lg-unpaid .legend-chip, #app .legend-unpaid .legend-chip, #app .glass-board .legend-chip:not([class*=" is-"]) { background: transparent; box-shadow: none; border: 1px dashed var(--unpaid); border-radius: 0; }
+/* The guest's pick board and the squares manager (no names there): the same seams and open squares. */
+#app .gp-board { gap: 1px; background: var(--sq-line); border: 1px solid var(--sq-line); }
+#app .gp-cell.is-open { background: var(--sq-cell); }

@@ -131,6 +131,10 @@ Wide Game Day (`gd-wide`) and wide picking (`is-wide`) draw their grid with Part
 gets `.glass-board`, whose rules are shared with `.tv-screen` in `styles.css` (the sizes are the screen's own,
 at the end of the file). `board.js` refits a holder marked `data-fit` when its room changes (`ResizeObserver`),
 and `fitNames` covers `.glass-board` as well as `.pick-fill` and `.mirror-screen`.
+Every named grid (picking, Game Day, Party View / the TV, mirror) wears one square style, D2.3c: hairline
+seams, neutral squares, an 8% wash of the player's color behind a regular-weight name in that color, and a thin
+red dashed border on a square not paid. It lives in one `#app`-scoped block at the end of `styles.css`, which
+outranks each screen's own grid rules; the screens keep their sizes, team bars and highlights.
 `styles.css` sizes come from tokens at the top of the file: fixed font sizes `--fs-3xs`…`--fs-4xl`, radii
 `--r-xs`…`--r-pill` (`--radius` = `--r-sm`), and theme-independent colors (`--plate`, `--text-strong`,
 `--glass-fill`, `--glass-line`, `--silver`, `--bronze`). Fluid `clamp()` sizes on the TV and Party View, `em`

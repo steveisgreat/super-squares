@@ -276,9 +276,12 @@ Picking on a phone or iPad (2026-12-01): the page's layout stays, but its grid i
 the board's column with squares up to 1.5 times wider, no longer the Party View glass). Laptops keep
 the Party View grid. The grid had Game Day's full-screen button for a day; Steve had it removed
 (2026-12-01), so picking has no expand mode.
-Each claimed square on that picking grid has a 1 px solid edge in its player's full color (the fill is
-a blend); the red dashed ring of a square not paid draws over it. Game Day's grid has no edge. Browser check: iPad both ways up, iPhone 14
-both ways up, laptop 1366 and 1920 unchanged, TV unchanged. Not tried on a real iPad or phone.
+One square style on every grid (2026-12-01, Steve's pick from mocks, "D2.3c"): picking, Game Day,
+Party View / the TV and mirror all draw hairline seams, neutral squares, an 8% wash of the player's color behind a
+regular-weight name in that color, and a thin red dashed border on a square not paid (no $ tag; it replaces the
+1 px player-color edge the picking grid had for a day). The guest pick board and squares manager share the seams
+and open squares. Browser check: iPad both ways up, iPhone 14
+both ways up, laptop 1366 and 1920, TV at 1920, mirror on a sideways phone. Not tried on a real iPad, phone or TV.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,
 from "What's in the room?" on a phone). Not tried with real AirPlay or Cast yet.
