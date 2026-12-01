@@ -689,6 +689,7 @@
     const owedStat = boardHead.querySelector('.board-stat.is-unpaid');
     const openOwing = () => {
       if (!owedStat.classList.contains('clickable')) return;
+      if (boardFull) setFull(false);
       selectTab('players');
       players.setFilter('owes');
     };
@@ -698,9 +699,147 @@
     const boardHolder = el('div');
     boardHolder.id = 'board-holder';
     boardHolder.dataset.fit = '1'; // board.js keeps its axis bars and names fitted as it resizes (R35)
-    boardCard.appendChild(boardHolder);
+    // A phone or an iPad draws Game Day's grid there (gameday-ipad.js): solid player colors, dark
+    // empty squares, accent digits and the same lines (styles.css keys them on .gd-phone.gd-big).
+    // A laptop keeps the Party View grid, as Game Day does.
+    const gdGrid = phone || tablet;
+    // The grid and the full-screen button in its empty top-left corner.
+    // (A laptop's Party View grid sizes the holder from the card itself: no wrapper there.)
+    const gridWrap = gdGrid ? el('div', 'pick-grid-wrap') : boardHolder;
+    if (gdGrid) gridWrap.appendChild(boardHolder);
+    boardCard.appendChild(gridWrap);
+    if (gdGrid) {
+      boardCard.classList.add('gd-phone', 'gd-big');
+      if (tablet) boardCard.classList.add('gd-ipad-board'); // the iPad's larger names and digits
+      if (phone) boardCard.classList.add('gd-ph'); // the phone's sizes
+      boardHolder.classList.add('gd-board-holder');
+    }
     const boardFoot = el('div', 'board-legend', '<span class="board-hint"></span><span class="legend-unpaid"><span class="legend-chip"></span> Not paid yet</span>');
     boardCard.appendChild(boardFoot);
+
+    // Game Day's sideways grid: it fills the width it is given and the height `room`, its squares up
+    // to 1.5 times wider than tall so long names fit (--gd-ar); if even that is too tall, it narrows.
+    function fitWide(room) {
+      const table = boardHolder.querySelector('.board-table');
+      if (!table) return;
+      boardCard.style.setProperty('--gd-ar', '1');
+      const t = table.getBoundingClientRect();
+      const extra = boardHolder.getBoundingClientRect().height - t.height; // the team bar and digits above
+      const ar = Math.min(1.5, Math.max(1, t.width / Math.max(100, room - extra)));
+      boardCard.style.setProperty('--gd-ar', ar.toFixed(4));
+      const r = boardHolder.getBoundingClientRect();
+      if (r.height > room + 1) gridWrap.style.maxWidth = Math.max(200, Math.floor(r.width - (r.height - room) * ar - 2)) + 'px';
+    }
+    const outerH = (n) => {
+      if (!n || !n.isConnected || n.parentNode !== boardCard || n.offsetParent === null) return 0;
+      const s = getComputedStyle(n);
+      return n.offsetHeight + parseFloat(s.marginTop) + parseFloat(s.marginBottom);
+    };
+
+    // The full-screen grid (Game Day's corner button): the grid and its key fill the screen, with the
+    // matchup and what is sold above it upright, or beside it sideways. Taps on the grid work as
+    // before: a name opens its square over it; an open square leaves full screen, since the name to
+    // claim it for is typed in the panel (a phone's pick under way stays: its banner is shown here). The button again, Esc, or leaving the browser's full screen
+    // brings the page back.
+    let boardFull = false;
+    let setFull = () => {};
+    let fitGrid = () => {};
+    if (gdGrid) {
+      const fullBtn = el('button', 'gd-full-btn');
+      fullBtn.type = 'button';
+      gridWrap.appendChild(fullBtn);
+      const fullHead = el('div', 'gd-full-head pick-full-head');
+      const fullMatch = el('div', 'pick-full-match',
+        `${teamBadge(game, 'A', { logoSize: 22, cls: 'team-badge-sm' })}<span class="vs-sep">vs</span>${teamBadge(game, 'B', { logoSize: 22, cls: 'team-badge-sm' })}`);
+      fullHead.appendChild(fullMatch);
+      boardCard.insertBefore(fullHead, boardCard.firstChild);
+      let fsEntered = false;
+      const syncFullBtn = () => {
+        fullBtn.innerHTML = boardFull ? SBS.ui.MINIMIZE_ICON : SBS.ui.MAXIMIZE_ICON;
+        fullBtn.setAttribute('aria-label', boardFull ? 'Exit full screen' : 'Show the grid full screen');
+        fullBtn.title = boardFull ? 'Exit full screen' : 'Full screen';
+      };
+      // Sizes the grid for where it is: full screen (upright or sideways), the sideways iPad's
+      // column, or (anywhere else) the card's width.
+      fitGrid = () => {
+        if (!boardHolder.isConnected) return;
+        gridWrap.style.maxWidth = '';
+        boardCard.style.removeProperty('--gd-ar');
+        const cs = getComputedStyle(boardCard);
+        const inner = boardCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        if (boardFull) {
+          const side = window.innerWidth > window.innerHeight;
+          boardCard.classList.toggle('pick-full-side', side);
+          // Both pills switch to the short names if either full name is cut, then drop the logos.
+          const pills = Array.from(fullMatch.querySelectorAll('.team-badge'));
+          pills.forEach(b => b.classList.remove('mode-abbr', 'mode-nologo'));
+          const cut = () => fullMatch.scrollWidth > fullMatch.clientWidth + 1 || pills.some(b => b.scrollWidth > b.clientWidth + 1);
+          if (cut()) pills.forEach(b => b.classList.add('mode-abbr'));
+          if (cut()) pills.forEach(b => b.classList.add('mode-nologo'));
+          const roomH = inner - outerH(boardFoot) - (side ? 0 : outerH(fullHead));
+          if (side) {
+            const w = Math.max(200, boardCard.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (parseFloat(cs.columnGap) || 0) - (phone ? 210 : 300));
+            boardCard.style.setProperty('--gd-full-w', w + 'px');
+            fitWide(roomH - (parseFloat(cs.rowGap) || 0));
+          } else {
+            const r = boardHolder.getBoundingClientRect();
+            if (r.height > roomH) gridWrap.style.maxWidth = Math.max(200, Math.floor(r.width - (r.height - roomH) - 2)) + 'px';
+          }
+        } else if (layout.classList.contains('is-wide')) {
+          fitWide(inner - outerH(boardHead) - outerH(claimSlot) - outerH(boardFoot));
+        }
+        fitTeamBadges(boardHolder);
+        SBS.board.fitNames(boardHolder);
+      };
+      setFull = async (on) => {
+        if (on === boardFull) return;
+        boardFull = on;
+        boardCard.classList.toggle('gd-board-full', on);
+        document.body.classList.toggle('gd-board-open', on);
+        if (on) {
+          boardCard.setAttribute('role', 'dialog');
+          boardCard.setAttribute('aria-label', 'Grid, full screen');
+          fullHead.append(boardHead, claimSlot); // what is sold, and a pick being made on the grid
+        } else {
+          boardCard.removeAttribute('aria-label');
+          boardCard.classList.remove('pick-full-side');
+          boardCard.style.removeProperty('--gd-full-w');
+          boardCard.insertBefore(claimSlot, gridWrap);
+          placeCards(); // puts what is sold back, and the card's tab role
+        }
+        syncFullBtn();
+        fullBtn.focus();
+        fitGrid();
+        if (on) {
+          if (!SBS.ui.fullscreen.active() && SBS.ui.fullscreen.supported()) fsEntered = await SBS.ui.fullscreen.enter();
+          fitGrid();
+        } else {
+          if (fsEntered && SBS.ui.fullscreen.active()) await SBS.ui.fullscreen.exit();
+          fsEntered = false;
+          fitGrid();
+        }
+      };
+      syncFullBtn();
+      fullBtn.addEventListener('click', () => setFull(!boardFull));
+      const onKey = (e) => { if (boardFull && e.key === 'Escape' && !document.querySelector('.sbs-overlay')) { e.preventDefault(); setFull(false); } };
+      document.addEventListener('keydown', onKey);
+      const stopFs = SBS.ui.fullscreen.onChange(() => {
+        if (fsEntered && !SBS.ui.fullscreen.active()) { fsEntered = false; setFull(false); } else fitGrid();
+      });
+      let fitTimer = null;
+      const fitSoon = () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitGrid, 120); };
+      window.addEventListener('resize', fitSoon);
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitSoon);
+      SBS.onLeaveScreen(() => {
+        clearTimeout(fitTimer);
+        window.removeEventListener('resize', fitSoon);
+        if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener('loadingdone', fitSoon);
+        document.removeEventListener('keydown', onKey);
+        stopFs();
+        document.body.classList.remove('gd-board-open');
+        if (fsEntered && SBS.ui.fullscreen.active()) SBS.ui.fullscreen.exit();
+      });
+    }
 
     function drawPreview() {
       const filled = game.squares.filter(s => s).length;
@@ -733,8 +872,10 @@
         target: manualTarget,
         pickColor: manualSelecting ? ensurePlayerColor(game, manualName) : null,
         onFilled: manualSelecting ? null : openSquareDialog,
-        onOpen: tapToClaim ? onOpenTap : null
+        // Full screen stays open while a pick is made there (a phone's banner sits above the grid).
+        onOpen: tapToClaim ? (idx) => { if (boardFull && !(tabbed && manualSelecting)) setFull(false); return onOpenTap(idx); } : null
       });
+      if (gdGrid) fitGrid();
     }
 
     function refreshPreview() {
@@ -900,12 +1041,13 @@
     const wideQuery = window.matchMedia('(min-width: 1024px)');
     const narrowQuery = window.matchMedia('(max-width: 699px)');
     function placeCards() {
+      if (boardFull) return; // the full-screen grid holds what is sold; leaving it places the cards
       const wide = wideQuery.matches && !phone;
       tabbed = phone || narrowQuery.matches;
       const focused = document.activeElement;
       layout.classList.toggle('is-wide', wide);
       layout.classList.toggle('is-tabbed', tabbed);
-      boardCard.classList.toggle('glass-board', wide); // the Party View grid (R35)
+      boardCard.classList.toggle('glass-board', wide && !gdGrid); // the Party View grid (R35), on a laptop
       app.classList.toggle('fit-screen', wide);
       foot.classList.toggle('card', !wide && !tabbed);
       if (wide || tabbed) side.appendChild(foot);
