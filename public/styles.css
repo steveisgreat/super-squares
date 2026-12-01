@@ -4392,6 +4392,10 @@ body.gd-board-open .main.gd-phone.gd-big { zoom: 1; }
 .pick-grid-wrap { position: relative; width: 100%; margin-inline: auto; }
 .board-card.gd-big .board-table { aspect-ratio: var(--gd-ar, 1); }
 .pick-fill .board-card.gd-big .cell.selected:not(.head) { background: var(--pick-color, var(--accent)); }
+/* A claimed square's edge: 1 px of the player's own color at full strength (the fill is a blend).
+   The red dashed ring of a square not paid draws over it. Game Day's grid has no edge. */
+.pick-fill .board-card.gd-big .cell.filled { box-shadow: inset 0 0 0 1px var(--who, var(--muted)); }
+.pick-fill .board-card.gd-big .cell.filled.is-tappable:hover { box-shadow: inset 0 0 0 2px var(--accent); }
 .pick-fill .board-card.gd-big .board-legend .legend-chip { border-width: 1px; }
 /* An upright iPad: Game Day's sizes there come from its 1.3 zoom, which the picking page doesn't have. */
 .pick-fill:not(.is-wide) .board-card.gd-ipad-board .cell .name-txt { font-size: 1.05rem; }
