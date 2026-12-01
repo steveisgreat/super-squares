@@ -4437,3 +4437,36 @@ body.gd-board-open .main.gd-phone.gd-big { zoom: 1; }
 /* The guest's pick board and the squares manager (no names there): the same seams and open squares. */
 #app .gp-board { gap: 1px; background: var(--sq-line); border: 1px solid var(--sq-line); }
 #app .gp-cell.is-open { background: var(--sq-cell); }
+
+/* ---- Every iPhone grid marks a won quarter with corner chips ----
+   Upright phones already do (the under-480 px block above). Here: Game Day on a phone either way up
+   (.gd-ph, its full screen too), and Party View or mirror on a phone on its side (a screen under
+   480 px tall). The Q1/Q2/Q3/Final text stays for screen readers. */
+.gd-ph .board-table .cell .badge { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gd-ph .board-table .cell .badges { position: absolute; top: 0; right: 0; width: 0; height: 0; gap: 0; }
+.gd-ph .board-table .cell .qcorners { display: block; position: absolute; inset: 0; pointer-events: none; }
+.gd-ph .board-legend .lg-corner { display: inline-flex; }
+@media (max-height: 479px) {
+  /* Squares about 17 px tall: smaller chips, so two of them leave room for the name. */
+  .gd-ph .board-table .cell .qcorners, .tv-screen .tv-board-wrap .cell .qcorners, .mirror-screen .tv-board-wrap .cell .qcorners { --qc-l: 7px; --qc-o: 0px; }
+  .tv-screen .tv-board-wrap .cell .badge { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tv-screen .tv-board-wrap .cell .badges { top: 0; right: 0; width: 0; height: 0; gap: 0; }
+  .tv-screen .tv-board-wrap .cell .qcorners { display: block; position: absolute; inset: 0; pointer-events: none; }
+}
+
+/* ---- Grid keys stay within two lines ----
+   Picking: the hint takes the first line and "Not paid yet" wraps under it when they don't fit side
+   by side. Game Day on an iPhone: nine entries in a smaller key, "Won" for "Won a quarter". */
+.pick-fill .board-legend { flex-wrap: wrap; row-gap: 4px; }
+.board-legend .lg-short { display: none; }
+.gd-ph .board-legend .lg-won .lg-long { display: none; }
+.gd-ph .board-legend .lg-won .lg-short { display: inline; }
+.gd-ph .board-legend:has(.lg) { font-size: var(--fs-xs); gap: 4px 10px; justify-content: center; }
+.gd-ph .board-legend .lg { gap: 4px; }
+.gd-ph .board-legend .legend-chip { width: 11px; height: 11px; }
+/* An iPhone SE (or a small phone on its side): a step smaller again, and "Not paid". */
+@media (max-width: 379px), (max-height: 379px) {
+  .gd-ph .board-legend:has(.lg) { font-size: var(--fs-2xs); gap: 3px 8px; }
+  .gd-ph .board-legend .lg-unpaid .lg-long { display: none; }
+  .gd-ph .board-legend .lg-unpaid .lg-short { display: inline; }
+}
