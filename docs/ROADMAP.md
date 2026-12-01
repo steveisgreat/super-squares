@@ -275,7 +275,9 @@ Picking on a phone or iPad (2026-12-01): the page's layout stays, but its grid i
 (solid player colors, dark empty squares, the same lines and unpaid ring; sideways on an iPad it fills
 the board's column with squares up to 1.5 times wider, no longer the Party View glass). Laptops keep
 the Party View grid. The grid had Game Day's full-screen button for a day; Steve had it removed
-(2026-12-01), so picking has no expand mode. Browser check: iPad both ways up, iPhone 14
+(2026-12-01), so picking has no expand mode.
+Each claimed square on that picking grid has a 1 px solid edge in its player's full color (the fill is
+a blend); the red dashed ring of a square not paid draws over it. Game Day's grid has no edge. Browser check: iPad both ways up, iPhone 14
 both ways up, laptop 1366 and 1920 unchanged, TV unchanged. Not tried on a real iPad or phone.
 
 **R26. Mirror mode for one phone** — `Sonnet` — Depends on: R20. ✅ built 2026-11-24 (`#mirror-<id>`,
