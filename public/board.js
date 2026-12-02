@@ -92,7 +92,7 @@
   // wins.
   // Which corner a quarter takes on a phone-width board: Q1 top-left ... Final bottom-right.
   const QCORNER = { Q1: 1, Q2: 2, Q3: 3, FINAL: 4 };
-  const TROPHY_SVG = `<svg viewBox="0 0 16 16" width="8" height="8" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;">
+  const TROPHY_SVG = `<svg viewBox="0 0 16 16" width="8" height="8" fill="currentColor" aria-hidden="true">
     <path d="M4 2h8v3a4 4 0 0 1-8 0V2z"/>
     <path d="M4 3H2a2 2 0 0 0 2 3" stroke="currentColor" stroke-width="1.2" fill="none"/>
     <path d="M12 3h2a2 2 0 0 1-2 3" stroke="currentColor" stroke-width="1.2" fill="none"/>

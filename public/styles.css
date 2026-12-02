@@ -1079,6 +1079,9 @@ body.tv-fullscreen .tv-header .live-score-bar { font-size: var(--fs-2xl); }
 /* Winning-quarter badges pick up the frame's color rather than the default
    black pill, tying the corner label back to the border around the cell. */
 .cell.winner .badge { background: var(--q-win); color: var(--on-q-win); }
+/* The Final's trophy (board.js) sizes with the badge text, so it grows with the
+   quarter labels beside it on the TV instead of staying an 8 px speck. */
+.cell .badge svg { width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 /* Phone-width quarter corners (shown under 480 px, below): Q1 top-left, Q2 top-right,
    Q3 bottom-left, Final bottom-right, 10 px each. A pushed quarter's corner is red. */
 .cell .qcorners { display: none; }
@@ -4146,11 +4149,10 @@ a.adm-link { display: inline-flex; align-items: center; min-height: 44px; color:
 /* Up to four tags (Q1, Q2, Q3, Final) fit in one row across the top of the square. */
 .gd-big .cell .badges { top: 2px; left: 1px; right: 1px; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: 1px; }
 .gd-big .cell .badge { flex: none; display: inline-flex; align-items: center; height: 8px; font-size: 0.42rem; padding: 0 1px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
-.gd-big .cell .badge svg { width: 6px; height: 6px; vertical-align: -0.5px; }
+/* The Final's trophy keeps the general 1.1em size (.cell .badge svg), so it tracks these tags. */
 /* All four tags: a step smaller, so the row still fits the square. */
 .gd-big .cell .badges:has(.badge:nth-child(4)) { gap: 0.5px; }
 .gd-big .cell .badges:has(.badge:nth-child(4)) .badge { font-size: 0.34rem; padding: 0 0.5px; }
-.gd-big .cell .badges:has(.badge:nth-child(4)) .badge svg { width: 5px; height: 5px; }
 .gd-big .cell.winner .name-txt { padding-top: 0; }
 /* A push: "Q2" and an arrow written in the square, in the fixed push orange. */
 .gd-big .cell.pushed { flex-wrap: wrap; align-content: center; gap: 0 3px; background: color-mix(in srgb, var(--gdi-push) 8%, color-mix(in srgb, var(--panel) 55%, #000)); }
